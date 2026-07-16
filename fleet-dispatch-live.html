@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fleet Dispatch — NVC HPM Vehicle Booking</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap');
+  :root{
+    --navy:#1F3864; --gold:#C9A227; --cream:#F7F1E6; --ink:#23241F;
+    --rust:#A33636; --moss:#2F6F4E; --muted:#7A7365; --line:#E4DFD0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:'Source Sans 3',sans-serif;}
+  .header{background:var(--navy);padding:20px 20px 24px;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{width:34px;height:34px;border-radius:4px;background:var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;}
+  .brand-title{font-family:'Oswald',sans-serif;font-weight:700;font-size:18px;color:var(--cream);letter-spacing:.02em;line-height:1.1;}
+  .brand-sub{font-size:11.5px;color:#B9C2D6;letter-spacing:.06em;margin-top:2px;}
+  .sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+  .sync-dot.on{background:#6FCF97;}
+  .sync-dot.off{background:#E8B04B;}
+  .roles{display:flex;gap:8px;margin-top:18px;}
+  .role-btn{flex:1;padding:9px 0;border-radius:4px;border:none;font-family:'Oswald',sans-serif;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;background:rgba(247,241,230,.12);color:var(--cream);}
+  .role-btn.active{background:var(--gold);color:var(--navy);}
+  .container{padding:18px 16px 90px;max-width:720px;margin:0 auto;}
+  .card{background:#FFFEFB;border:1px solid var(--line);border-radius:6px;}
+  .ticket{position:relative;padding:16px 16px 14px;}
+  .ticket::before{content:"";position:absolute;left:-1px;right:-1px;top:58px;border-top:1.5px dashed var(--line);}
+  .row-between{display:flex;justify-content:space-between;align-items:center;}
+  .section-label{font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;}
+  .empty{padding:28px;text-align:center;color:#9A9384;}
+  .list{display:flex;flex-direction:column;gap:12px;margin-top:14px;}
+  .btn{font-family:'Oswald',sans-serif;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:9px 16px;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .12s ease;border:1.5px solid var(--navy);}
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:var(--navy);color:var(--cream);}
+  .btn-gold{background:var(--gold);color:var(--ink);border-color:var(--gold);}
+  .btn-ghost{background:transparent;color:var(--navy);}
+  .btn-danger{background:transparent;color:var(--rust);border-color:var(--rust);}
+  .btn[disabled]{opacity:.4;cursor:not-allowed;}
+  .field{display:block;margin-bottom:14px;}
+  .field-label{display:flex;align-items:center;gap:6px;font-family:'Oswald',sans-serif;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+  .input,select,textarea{width:100%;box-sizing:border-box;border:1.5px solid #D8D3C4;border-radius:4px;padding:9px 11px;font-family:'Source Sans 3',sans-serif;font-size:14px;color:var(--ink);background:#fff;outline:none;}
+  .input:focus,select:focus,textarea:focus{border-color:var(--navy)!important;}
+  .two-col{display:flex;gap:10px;}
+  .two-col > div, .two-col > label{flex:1;}
+  .stamp{display:inline-flex;align-items:center;gap:6px;border-radius:3px;padding:3px 10px;font-family:'Oswald',sans-serif;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;border:2px solid;}
+  .stamp.pending{color:var(--gold);background:#FBF3DC;border-color:var(--gold);}
+  .stamp.approved{color:var(--moss);background:#E4F0E9;border-color:var(--moss);transform:rotate(-2deg);}
+  .stamp.rejected{color:var(--rust);background:#F6E4E4;border-color:var(--rust);}
+  .stamp.ongoing{color:var(--navy);background:#E5E9F1;border-color:var(--navy);}
+  .stamp.completed{color:#5A5A52;background:#EFEDE6;border-color:#5A5A52;}
+  .modal-overlay{position:fixed;inset:0;background:rgba(35,36,31,.5);display:flex;align-items:flex-end;justify-content:center;z-index:50;}
+  .modal{background:#FFFEFB;width:100%;max-width:480px;border-radius:14px 14px 0 0;padding:20px 18px 24px;max-height:88vh;overflow-y:auto;}
+  .modal-title{font-family:'Oswald',sans-serif;font-weight:600;font-size:16px;color:var(--navy);margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--gold);}
+  .fleet-row{display:flex;align-items:center;gap:10px;font-size:13px;padding:4px 0;}
+  .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .dot.ok{background:var(--moss);}
+  .dot.busy{background:var(--rust);}
+  .meta-row{margin-top:10px;display:flex;gap:14px;font-size:12px;color:#5A5A52;flex-wrap:wrap;}
+  .banner{background:#FBF3DC;border:1.5px solid var(--gold);border-radius:6px;padding:12px 14px;font-size:13px;line-height:1.5;margin-bottom:16px;}
+  .banner b{font-family:'Oswald',sans-serif;letter-spacing:.04em;}
+  @media (prefers-reduced-motion: reduce){ *{transition:none!important;} }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">
+    <div class="brand-mark">🚚</div>
+    <div>
+      <div class="brand-title">FLEET DISPATCH</div>
+      <div class="brand-sub"><span class="sync-dot off" id="syncDot"></span><span id="syncLabel">NVC · HPM Vehicle Booking Log</span></div>
+    </div>
+  </div>
+  <div class="roles">
+    <button class="role-btn active" id="roleEmployeeBtn" onclick="setRole('employee')">Employee</button>
+    <button class="role-btn" id="roleAdminBtn" onclick="setRole('admin')">Dispatcher</button>
+  </div>
+</div>
+
+<div class="container" id="app"></div>
+
+<!-- Firebase SDK (compat build so plain JS works, no bundler needed) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+/* =========================================================
+   STEP 1 — PASTE YOUR FIREBASE CONFIG HERE
+   (See setup guide: console.firebase.google.com →
+    Create project → Build → Realtime Database → Create →
+    Project settings → Your apps → Web app → copy config)
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyCVz8YXRK5wpyrA2qxiPfsEXQ41BFSxvhI",
+  authDomain: "car-booking-service-5c186.firebaseapp.com",
+  databaseURL: "https://car-booking-service-5c186-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "car-booking-service-5c186",
+  storageBucket: "car-booking-service-5c186.firebasestorage.app",
+  messagingSenderId: "919421874491",
+  appId: "1:919421874491:web:b6c35be3a347686930c71e"
+};
+/* ========================================================= */
+
+// ---------- Data ----------
+const VEHICLES = [
+  { id: "v1", plate: "2AK-1102", model: "Toyota Hiace", type: "Van" },
+  { id: "v2", plate: "1BC-4471", model: "Toyota Camry", type: "Sedan" },
+  { id: "v3", plate: "3DF-0092", model: "Ford Ranger", type: "Pickup" },
+  { id: "v4", plate: "2AK-7734", model: "Lexus RX", type: "SUV" },
+];
+const DRIVERS = ["Sok Vanna", "Chan Dara", "Pisey Ratanak", "Heng Sopheak"];
+const STATUS_LABEL = { pending: "Pending", approved: "Approved", rejected: "Rejected", ongoing: "Ongoing", completed: "Completed" };
+
+let state = { role: "employee", bookings: [], showForm: false, logModal: null, online: false };
+let db = null;
+
+// ---------- Firebase / fallback storage ----------
+const configured = !firebaseConfig.apiKey.startsWith("PASTE_");
+
+function initStorage() {
+  if (configured) {
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      // Live sync: any change from any device re-renders instantly
+      db.ref("bookings").on("value", (snap) => {
+        const val = snap.val();
+        state.bookings = val ? Object.values(val).sort((a, b) => b.createdAt - a.createdAt) : [];
+        setSync(true);
+        render();
+      }, () => { setSync(false); loadLocal(); render(); });
+      return;
+    } catch (e) {
+      console.error("Firebase init failed:", e);
+    }
+  }
+  // Fallback: local-only mode
+  setSync(false);
+  loadLocal();
+  render();
+}
+
+function setSync(on) {
+  state.online = on;
+  document.getElementById("syncDot").className = "sync-dot " + (on ? "on" : "off");
+  document.getElementById("syncLabel").textContent = on
+    ? "NVC · HPM Vehicle Booking Log — Live sync"
+    : "NVC · HPM Vehicle Booking Log — Local only";
+}
+
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem("fleetBookings");
+    state.bookings = raw ? JSON.parse(raw) : [];
+  } catch { state.bookings = []; }
+}
+
+function saveBooking(booking) {
+  if (state.online && db) {
+    db.ref("bookings/" + booking.id).set(booking);
+    // onValue listener re-renders automatically
+  } else {
+    const idx = state.bookings.findIndex(b => b.id === booking.id);
+    if (idx >= 0) state.bookings[idx] = booking; else state.bookings.unshift(booking);
+    localStorage.setItem("fleetBookings", JSON.stringify(state.bookings));
+    render();
+  }
+}
+
+// ---------- Helpers ----------
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function dt(dateStr, timeStr) { return new Date(`${dateStr}T${timeStr || "00:00"}`); }
+function rangesOverlap(aDep, aRet, bDep, bRet) { return aDep <= bRet && bDep <= aRet; }
+
+function vehicleBusyBooking(vehicleId, depDate, depTime, retDate, retTime, excludeId) {
+  const aDep = dt(depDate, depTime), aRet = dt(retDate || depDate, retTime || "23:59");
+  return state.bookings.find(b =>
+    b.id !== excludeId &&
+    b.vehicleId === vehicleId &&
+    (b.status === "approved" || b.status === "ongoing") &&
+    rangesOverlap(aDep, aRet, dt(b.departureDate, b.departureTime), dt(b.returnDate || b.departureDate, b.returnTime || "23:59"))
+  );
+}
+function vehicleAvailable(vehicleId, depDate, depTime, retDate, retTime, excludeId) {
+  if (!depDate) return { available: true };
+  const busy = vehicleBusyBooking(vehicleId, depDate, depTime, retDate, retTime, excludeId);
+  return busy ? { available: false, busy } : { available: true };
+}
+function fmtDT(date, time) { if (!date) return ""; return time ? `${date} · ${time}` : date; }
+function esc(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+// ---------- Actions ----------
+function setRole(role) {
+  state.role = role;
+  document.getElementById("roleEmployeeBtn").classList.toggle("active", role === "employee");
+  document.getElementById("roleAdminBtn").classList.toggle("active", role === "admin");
+  render();
+}
+function openForm() { state.showForm = true; render(); }
+function closeForm() { state.showForm = false; render(); }
+
+function submitBooking() {
+  const requester = document.getElementById("f_requester").value.trim();
+  const departureDate = document.getElementById("f_depDate").value;
+  const departureTime = document.getElementById("f_depTime").value;
+  const returnDate = document.getElementById("f_retDate").value;
+  const returnTime = document.getElementById("f_retTime").value;
+  const destination = document.getElementById("f_destination").value.trim();
+  const purpose = document.getElementById("f_purpose").value.trim();
+  const passengers = document.getElementById("f_passengers").value || 1;
+  const requestedVehicleId = document.getElementById("f_vehicle").value || null;
+
+  if (!requester || !departureDate || !destination || !purpose) return;
+
+  saveBooking({
+    id: uid(), requester, departureDate, departureTime, returnDate, returnTime,
+    destination, purpose, passengers, requestedVehicleId,
+    status: "pending", vehicleId: null, driver: null,
+    startOdometer: null, startFuel: null, endOdometer: null, endFuel: null,
+    distance: null, fuelUsed: null, createdAt: Date.now(),
+  });
+  state.showForm = false;
+  if (state.online) render(); // local mode already re-rendered in saveBooking
+}
+
+function updateBooking(id, patch) {
+  const b = state.bookings.find(x => x.id === id);
+  if (!b) return;
+  saveBooking({ ...b, ...patch });
+}
+function approve(id) {
+  const vehicleId = document.getElementById(`veh_${id}`).value;
+  const driver = document.getElementById(`drv_${id}`).value;
+  updateBooking(id, { status: "approved", vehicleId, driver });
+}
+function reject(id) { updateBooking(id, { status: "rejected" }); }
+
+function openLog(id, mode) { state.logModal = { id, mode }; render(); }
+function closeLog() { state.logModal = null; render(); }
+function submitLog() {
+  const { id, mode } = state.logModal;
+  const odo = Number(document.getElementById("log_odo").value);
+  const fuel = Number(document.getElementById("log_fuel").value);
+  if (!odo || !fuel) return;
+  if (mode === "start") {
+    updateBooking(id, { status: "ongoing", startOdometer: odo, startFuel: fuel });
+  } else {
+    const b = state.bookings.find(x => x.id === id);
+    const distance = b.startOdometer != null ? odo - b.startOdometer : null;
+    const fuelUsed = b.startFuel != null ? (b.startFuel - fuel).toFixed(1) : null;
+    updateBooking(id, { status: "completed", endOdometer: odo, endFuel: fuel, distance, fuelUsed });
+  }
+  state.logModal = null;
+  if (state.online) render();
+}
+
+// ---------- Render ----------
+function render() {
+  const app = document.getElementById("app");
+  const today = new Date().toISOString().slice(0, 10);
+
+  // Remove any stale modals
+  document.querySelectorAll(".modal-overlay").forEach(el => el.remove());
+
+  let html = "";
+  if (!configured) {
+    html += `<div class="banner"><b>SETUP NEEDED FOR MULTI-DEVICE SYNC:</b> This app is running in local-only mode. To share bookings between phones and computers, open this file in a text editor and paste your Firebase config where marked (Step 1 in the code). See the setup guide included with this file.</div>`;
+  }
+  html += renderFleetPanel(today);
+
+  if (state.role === "employee") {
+    html += `
+      <div class="row-between">
+        <div class="section-label">${state.bookings.length} ${state.bookings.length === 1 ? "request" : "requests"}</div>
+        <button class="btn btn-primary" onclick="openForm()">+ New request</button>
+      </div>`;
+    html += state.bookings.length === 0
+      ? `<div class="card empty" style="margin-top:14px;">No bookings yet. Tap "New request" to reserve a vehicle.</div>`
+      : `<div class="list">${state.bookings.map(renderEmployeeCard).join("")}</div>`;
+  } else {
+    html += `<div class="section-label">${state.bookings.length} total requests</div>`;
+    html += state.bookings.length === 0
+      ? `<div class="card empty" style="margin-top:14px;">No requests submitted yet.</div>`
+      : `<div class="list">${state.bookings.map(renderAdminCard).join("")}</div>`;
+  }
+
+  app.innerHTML = html;
+  if (state.showForm) renderFormModal();
+  if (state.logModal) renderLogModal();
+}
+
+function renderFleetPanel(today) {
+  const rows = VEHICLES.map(v => {
+    const { available, busy } = vehicleAvailable(v.id, today, "00:00", today, "23:59", null);
+    return `
+      <div class="fleet-row">
+        <span class="dot ${available ? "ok" : "busy"}"></span>
+        <span style="font-weight:600;min-width:78px;">${v.plate}</span>
+        <span style="color:var(--muted);flex:1;">${v.model}</span>
+        <span style="font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:${available ? "var(--moss)" : "var(--rust)"}">
+          ${available ? "Available" : `Out · ${esc(busy.requester || busy.destination)}`}
+        </span>
+      </div>`;
+  }).join("");
+  return `<div class="card" style="padding:14px 16px;margin-bottom:16px;">
+    <div class="section-label" style="margin-bottom:10px;">Fleet status today</div>
+    ${rows}
+  </div>`;
+}
+
+function renderEmployeeCard(b) {
+  const vehicle = VEHICLES.find(v => v.id === b.vehicleId);
+  return `
+    <div class="card ticket">
+      <div class="row-between">
+        <div>
+          <div style="font-family:'Oswald',sans-serif;font-weight:600;font-size:15px;">${esc(b.destination)}</div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">
+            ${fmtDT(b.departureDate, b.departureTime)} → ${fmtDT(b.returnDate || b.departureDate, b.returnTime)}
+          </div>
+        </div>
+        <span class="stamp ${b.status}">${STATUS_LABEL[b.status]}</span>
+      </div>
+      <div style="margin-top:12px;font-size:13px;color:#4A4A42;line-height:1.5;">${esc(b.purpose)}</div>
+      ${vehicle ? `
+        <div class="meta-row">
+          <span>🚐 ${vehicle.plate}</span>
+          ${b.driver ? `<span>👤 ${esc(b.driver)}</span>` : ""}
+        </div>` : ""}
+      ${b.status === "completed" ? `
+        <div class="meta-row" style="color:var(--moss);font-weight:600;">
+          <span>📏 ${b.distance} km</span>
+          <span>⛽ ${b.fuelUsed} L used</span>
+        </div>` : ""}
+    </div>`;
+}
+
+function renderAdminCard(b) {
+  const vehicleOptions = VEHICLES.map(v => {
+    const { available } = vehicleAvailable(v.id, b.departureDate, b.departureTime, b.returnDate, b.returnTime, b.id);
+    const selected = (b.requestedVehicleId === v.id) ? "selected" : "";
+    return `<option value="${v.id}" ${available ? "" : "disabled"} ${selected}>${v.plate} — ${v.model}${available ? "" : " (booked that window)"}</option>`;
+  }).join("");
+  const driverOptions = DRIVERS.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+
+  let actionBlock = "";
+  if (b.status === "pending") {
+    actionBlock = `
+      <div style="margin-top:14px;border-top:1px solid #EDE8DA;padding-top:12px;">
+        <div class="two-col" style="margin-bottom:10px;">
+          <select id="veh_${b.id}">${vehicleOptions}</select>
+          <select id="drv_${b.id}">${driverOptions}</select>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-danger" style="flex:1;justify-content:center;" onclick="reject('${b.id}')">✕ Reject</button>
+          <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="approve('${b.id}')">✓ Approve</button>
+        </div>
+      </div>`;
+  } else if (b.status === "approved") {
+    const vehicle = VEHICLES.find(v => v.id === b.vehicleId);
+    actionBlock = `
+      <div style="margin-top:14px;border-top:1px solid #EDE8DA;padding-top:12px;display:flex;gap:14px;align-items:center;">
+        <div style="font-size:12px;color:#5A5A52;flex:1;">${vehicle?.plate || ""} · ${esc(b.driver)}</div>
+        <button class="btn btn-gold" onclick="openLog('${b.id}','start')">📏 Log start</button>
+      </div>`;
+  } else if (b.status === "ongoing") {
+    actionBlock = `
+      <div style="margin-top:14px;border-top:1px solid #EDE8DA;padding-top:12px;display:flex;gap:14px;align-items:center;">
+        <div style="font-size:12px;color:#5A5A52;flex:1;">Start odo: ${b.startOdometer} km · ${b.startFuel} L</div>
+        <button class="btn btn-gold" onclick="openLog('${b.id}','end')">⛽ Log return</button>
+      </div>`;
+  }
+
+  return `
+    <div class="card ticket">
+      <div class="row-between">
+        <div>
+          <div style="font-family:'Oswald',sans-serif;font-weight:600;font-size:15px;">${esc(b.requester)}</div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">
+            ${esc(b.destination)} · ${fmtDT(b.departureDate, b.departureTime)} → ${fmtDT(b.returnDate || b.departureDate, b.returnTime)}
+          </div>
+        </div>
+        <span class="stamp ${b.status}">${STATUS_LABEL[b.status]}</span>
+      </div>
+      <div style="margin-top:10px;font-size:13px;color:#4A4A42;">${esc(b.purpose)}</div>
+      <div style="margin-top:4px;font-size:12px;color:#9A9384;">
+        ${b.passengers} passenger(s)
+        ${b.requestedVehicleId ? ` · requested ${VEHICLES.find(v => v.id === b.requestedVehicleId)?.plate || ""}` : ""}
+      </div>
+      ${actionBlock}
+    </div>`;
+}
+
+function renderFormModal() {
+  const vehicleOptions = `<option value="">No preference — dispatcher assigns</option>` +
+    VEHICLES.map(v => `<option value="${v.id}">${v.plate} — ${v.model}</option>`).join("");
+
+  const overlay = document.createElement("div");
+  overlay.className = "modal-overlay";
+  overlay.onclick = (e) => { if (e.target === overlay) closeForm(); };
+  overlay.innerHTML = `
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-title">New vehicle request</div>
+      <label class="field">
+        <div class="field-label">👤 Requester name</div>
+        <input class="input" id="f_requester" placeholder="Full name">
+      </label>
+      <div class="two-col">
+        <label class="field">
+          <div class="field-label">📅 Departure date</div>
+          <input class="input" type="date" id="f_depDate">
+        </label>
+        <label class="field">
+          <div class="field-label">🕐 Departure time</div>
+          <input class="input" type="time" id="f_depTime">
+        </label>
+      </div>
+      <div class="two-col">
+        <label class="field">
+          <div class="field-label">📅 Return date</div>
+          <input class="input" type="date" id="f_retDate">
+        </label>
+        <label class="field">
+          <div class="field-label">🕐 Return time</div>
+          <input class="input" type="time" id="f_retTime">
+        </label>
+      </div>
+      <label class="field">
+        <div class="field-label">👥 Passengers</div>
+        <input class="input" type="number" min="1" id="f_passengers" value="1">
+      </label>
+      <label class="field">
+        <div class="field-label">📍 Destination</div>
+        <input class="input" id="f_destination" placeholder="e.g. MOH Site, Toul Kork">
+      </label>
+      <label class="field">
+        <div class="field-label">⚠ Purpose</div>
+        <textarea id="f_purpose" style="min-height:60px;resize:vertical;" placeholder="Reason for trip"></textarea>
+      </label>
+      <label class="field">
+        <div class="field-label">🚐 Preferred car (optional)</div>
+        <select id="f_vehicle">${vehicleOptions}</select>
+      </label>
+      <div style="display:flex;gap:10px;margin-top:6px;">
+        <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="closeForm()">Cancel</button>
+        <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="submitBooking()">Submit request</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+}
+
+function renderLogModal() {
+  const { id, mode } = state.logModal;
+  const b = state.bookings.find(x => x.id === id);
+  if (!b) { state.logModal = null; return; }
+  const vehicle = VEHICLES.find(v => v.id === b.vehicleId);
+  const isStart = mode === "start";
+
+  const overlay = document.createElement("div");
+  overlay.className = "modal-overlay";
+  overlay.onclick = (e) => { if (e.target === overlay) closeLog(); };
+  overlay.innerHTML = `
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-title">${isStart ? "Log departure" : "Log return"}</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">${vehicle?.plate || ""} · ${esc(b.driver)}</div>
+      <label class="field">
+        <div class="field-label">📏 Odometer ${isStart ? "at departure" : "at return"} (km)</div>
+        <input class="input" type="number" id="log_odo" placeholder="e.g. 48210">
+      </label>
+      <label class="field">
+        <div class="field-label">⛽ Fuel level ${isStart ? "at departure" : "at return"} (L)</div>
+        <input class="input" type="number" id="log_fuel" placeholder="e.g. 45">
+      </label>
+      <div style="display:flex;gap:10px;margin-top:6px;">
+        <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="closeLog()">Cancel</button>
+        <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="submitLog()">Save log</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+}
+
+// ---------- Init ----------
+initStorage();
+</script>
+</body>
+</html>
