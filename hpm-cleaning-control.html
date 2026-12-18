@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1F3864">
 <title>HPM CleanOps — Cleaning Works Control (Demo)</title>
+<meta name="claude:search" content="A demo control room for monitoring cleaning work across 8 sites and 200 staff. Supervisors watch a live site map, KPIs, alerts and team performance, reassign overdue jobs and rate completed work. A built-in phone view shows the cleaner app with QR check-in, checklists, before and after photos and issue reporting. Similar to a facility management or janitorial workforce tracking app.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap');
 :root{
@@ -226,7 +227,7 @@ input,select,textarea{font:inherit;padding:9px 10px;border:1px solid var(--line)
     <!-- QUALITY -->
     <section id="v-quality" class="hide">
       <div class="top"><div><h1>Quality & Reports</h1><div class="sub">Inspections, SLA and ranking — export for management</div></div><div class="sp"></div>
-        <button class="btn ghost" onclick="exportCSV()">⇩ Export CSV</button><button class="btn ghost" onclick="window.print()">⎙ Print</button></div>
+        <button class="btn ghost" onclick="exportCSV()">⇩ Export CSV</button></div>
       <div class="grid three">
         <div class="card"><h3>SLA by site</h3><div id="slaSite"></div></div>
         <div class="card"><h3>🏆 Top 10 staff</h3><div id="top10"></div></div>
@@ -351,7 +352,7 @@ function seed(){
   feed('System','Demo data generated: 200 staff, '+tasks.length+' jobs across 8 sites');
   save();
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){/* photos may exceed quota */ S.tasks.forEach(t=>t.photos=t.photos.map(p=>p.length>20?'after':p));localStorage.setItem(KEY,JSON.stringify(S))}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){/* photos may exceed quota */ S.tasks.forEach(t=>t.photos=t.photos.map(p=>p.length>20?'after':p));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}}
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S||!S.staff||S.staff.length!==200)seed();}
 const st=id=>S.staff.find(s=>s.id===id);
 const site=id=>SITES.find(s=>s.id===id);
@@ -613,13 +614,14 @@ document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
 ['sq','sst','steam','ssort'].forEach(i=>$(i).oninput=renderStaff);
 $('asStaff').onchange=e=>{mob.staff=e.target.value;mob.open=null;renderPhone()};
 $('simToggle').onclick=e=>{e.preventDefault();simOn=!simOn;e.target.textContent=simOn?'pause':'resume';toast(simOn?'Simulation running':'Simulation paused')};
-$('resetBtn').onclick=e=>{e.preventDefault();if(confirm('Reset all demo data?')){localStorage.removeItem(KEY);seed();fillSelects();mob={staff:null,tab:'jobs',open:null,modal:null};render()}};
+$('resetBtn').onclick=e=>{e.preventDefault();if(e.target.dataset.armed){delete e.target.dataset.armed;e.target.textContent='Reset demo data';try{localStorage.removeItem(KEY)}catch(_){};seed();fillSelects();mob={staff:null,tab:'jobs',open:null,modal:null};render();toast('Demo data reset')}else{e.target.dataset.armed=1;e.target.textContent='Click again to confirm reset'}};
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)}
 function exportCSV(){
   const rows=[['Job','Site','Zone','Type','Priority','Assignee','Staff ID','Team','Due','Start','End','Minutes','Status','Rating','Photos']];
   S.tasks.forEach(t=>{const s=st(t.assignee);rows.push([t.id,site(t.site).name,t.zone,t.type,t.pri,s.name,s.id,s.team,fmt(t.due),fmt(t.start),fmt(t.end),t.end?Math.round((t.end-t.start)/60e3):'',STATUS_LABEL[eff(t)],t.rating||'',t.photos.length])});
   const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='hpm-cleaning-report-'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='hpm-cleaning-report.csv';a.click()}catch(_){}
+  navigator.clipboard?.writeText(csv).then(()=>toast('Report copied to clipboard ('+S.tasks.length+' rows) — paste into Excel'),()=>{});
 }
 setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString()},1000);
 
