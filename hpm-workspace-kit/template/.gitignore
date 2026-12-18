@@ -1,0 +1,11 @@
+# Big or temporary files stay out of the save history (keep big files in the cloud drive + a LINK.md here)
+*.tmp
+~$*
+.DS_Store
+Thumbs.db
+*.mp4
+*.mov
+*.$et
+*.LOG
+*.ebk
+.claude/settings.local.json

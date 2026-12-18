@@ -17,6 +17,7 @@ HPM (Group HPM / One More Ltd) apps for managing staff in the field. The users a
 | `docs/SETUP.md` | Go-live guide for HPM staff with no programming background | Keep it plain English, step by step |
 | `docs/decisions.md` | Why things are the way they are | Add a line whenever a design decision is made |
 | `fleet-dispatch-live.html` | Vehicle booking. A separate app, not yet joined to CleanOps. | |
+| `hpm-workspace-kit/` | Template for HPM's whole work folder (floor guide, PLACEMENT.md, LOG.md, autosave hook) | `template/` is copied by the user; keep it generic |
 
 ## Rules that matter
 
