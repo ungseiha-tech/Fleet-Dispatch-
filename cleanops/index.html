@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1F3864">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CleanOps">
 <title>HPM CleanOps — Cleaning Works Control (Demo)</title>
 <meta name="claude:search" content="A demo control room for monitoring cleaning work across 8 sites and 200 staff. Supervisors watch a live site map, KPIs, alerts and team performance, reassign overdue jobs and rate completed work. A picture-only cleaner phone app, usable without reading, guides each job with big icons, colours, sounds and spoken Khmer: QR check-in, tap-a-picture checklist, before and after photos and a red help button. Similar to a facility management or janitorial workforce tracking app.">
 <style>
@@ -218,6 +224,22 @@ body.kiosk .screen{border-radius:0;height:100%}
 @media (max-width:760px){#v-mobile .phone{height:calc(100dvh - 140px)}}
 body.kiosk #v-mobile .phone{height:100vh;height:100dvh}
 
+
+/* live mode */
+.live-admin [data-v=mobile]{display:none!important}
+.scanov{position:fixed;inset:0;background:#000;z-index:200;display:flex;flex-direction:column}
+.scanov.light{background:var(--cream)}
+.scanov video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scanbox{position:absolute;left:50%;top:42%;width:min(70vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border:6px solid #fff;border-radius:24px;box-shadow:0 0 0 2000px rgba(0,0,0,.45)}
+.scanhint{position:absolute;top:18px;left:0;right:0;text-align:center;font-size:44px}
+.scanbar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:12px;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.scanbar .kbtn{flex:1;font-size:32px}
+.loginov{position:fixed;inset:0;background:var(--navy);z-index:150;display:flex;align-items:center;justify-content:center}
+.kinstall{display:flex;align-items:center;gap:8px;background:#FBF3E2;border:3px solid var(--gold);border-radius:18px;padding:8px 10px}
+.kinstall>span{font-size:34px}.kinstall>div{flex:1;font-size:22px}.kinstall small{display:block;font-size:12px;color:var(--muted)}
+.kinstall .kbtn{padding:8px 12px;min-height:48px;font-size:20px}
+.kmanual summary{color:var(--muted);font-size:14px;text-align:center;padding:10px;cursor:pointer}
+.ksync{font-size:15px!important}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:6px;z-index:99;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .chart{width:100%;height:150px}
@@ -248,7 +270,7 @@ body.kiosk #v-mobile .phone{height:100vh;height:100dvh}
     <button class="nav" data-v="staff"><span class="ic">☺</span>Staff (200)</button>
     <button class="nav" data-v="quality"><span class="ic">★</span>Quality & Reports</button>
     <button class="nav" data-v="mobile"><span class="ic">▯</span>Cleaner App</button>
-    <div class="foot">
+    <div class="foot" id="liveFoot">
       <div><span class="dot live"></span>Live simulation <a href="#" id="simToggle" style="color:var(--gold)">pause</a></div>
       <div id="clock"></div>
       <div style="margin-top:8px"><a href="#" id="resetBtn" style="color:#B9C2D6">Reset demo data</a></div>
@@ -365,6 +387,7 @@ body.kiosk #v-mobile .phone{height:100vh;height:100dvh}
 <div class="toast" id="toast"></div>
 <input type="file" id="camInput" accept="image/*" capture="environment" class="hide">
 
+<script src="config.js"></script>
 <script>
 /* ============ DATA ============ */
 const KEY='hpm-cleanops-v1';
@@ -443,7 +466,8 @@ function seed(){
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){/* photos may exceed quota */ S.tasks.forEach(t=>t.photos=t.photos.map(p=>p.length>20?'after':p));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}}
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S||!S.staff||S.staff.length!==200)seed();}
-const st=id=>S.staff.find(s=>s.id===id);
+const NOBODY={id:'',name:'Unassigned',role:'',team:null,site:'',status:'off'};
+const st=id=>S.staff.find(s=>s.id===id)||NOBODY;
 const site=id=>SITES.find(s=>s.id===id);
 function feed(who,m){S.feed.unshift({t:now(),who,m});S.feed=S.feed.slice(0,80)}
 function eff(t){ // effective status
@@ -509,6 +533,7 @@ function tag(s){return `<span class="tag s-${s}">${STATUS_LABEL[s]}</span>`}
 function render(){
   const m=metrics();
   $('pillOver').textContent=m.over;
+  if(!S.tasks.length&&view!=='mobile'&&window.LIVE&&!S.staff.length)return;
   if(view==='dash')renderDash(m);
   if(view==='tasks')renderTasks();
   if(view==='staff')renderStaff();
@@ -520,7 +545,7 @@ function renderDash(m){
   const on=S.staff.filter(s=>s.clockIn).length, working=S.staff.filter(s=>s.status==='working').length;
   $('dashSub').textContent=new Date().toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'})+' · 8 sites · 16 teams';
   $('kpis').innerHTML=[
-    ['Staff on duty',on+'/200',(200-on)+' not clocked in',on<185?'bad':''],
+    ['Staff on duty',on+'/'+S.staff.length,(S.staff.length-on)+' not clocked in',on<S.staff.length*.92?'bad':''],
     ['Cleaning now',working,'staff on an active job',''],
     ['Jobs done',m.done+'/'+m.total,m.pct+'% of today',''],
     ['Overdue',m.over,'need action now',m.over?'bad':'good'],
@@ -576,10 +601,10 @@ function staffState(s){return s.status==='working'?'<span class="tag s-progress"
 function renderStaff(){
   const q=$('sq').value.toLowerCase(),fs=$('sst').value,ft=$('steam').value,so=$('ssort').value;
   const on=S.staff.filter(s=>s.clockIn).length;
-  $('staffKpis').innerHTML=[['Clocked in',on],['On a job',S.staff.filter(s=>s.status==='working').length],['Idle on duty',S.staff.filter(s=>s.status==='idle').length],['On break',S.staff.filter(s=>s.status==='break').length],['Not in',200-on]].map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div></div>`).join('');
+  $('staffKpis').innerHTML=[['Clocked in',on],['On a job',S.staff.filter(s=>s.status==='working').length],['Idle on duty',S.staff.filter(s=>s.status==='idle').length],['On break',S.staff.filter(s=>s.status==='break').length],['Not in',S.staff.length-on]].map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div></div>`).join('');
   let L=S.staff.map(s=>({s,m:staffStats(s.id)})).filter(({s})=>(!fs||s.status===fs)&&(!ft||s.team===ft)&&(!q||(s.name+s.id).toLowerCase().includes(q)));
   L.sort((a,b)=>so==='name'?a.s.name.localeCompare(b.s.name):so==='qa'?b.m.qa-a.m.qa:so==='late'?b.m.late-a.m.late:b.m.done-a.m.done);
-  $('staffTbl').innerHTML='<tr><th>Staff</th><th>Role</th><th>Team / Site</th><th>Status</th><th>Clock-in</th><th>Jobs</th><th>Late</th><th>QA</th><th></th></tr>'+L.map(({s,m})=>`<tr><td><div class="row"><span class="av">${ini(s.name)}</span><div><b>${s.name}</b><br><span class="muted">${s.id}</span></div></div></td><td>${s.role}</td><td>${s.team||'—'}<br><span class="muted">${site(s.site).name}</span></td><td>${staffState(s)}</td><td>${fmt(s.clockIn)}</td><td>${m.count?m.done+'/'+m.count:'—'}</td><td>${m.late?`<b style="color:var(--rust)">${m.late}</b>`:'0'}</td><td>${m.qa?m.qa.toFixed(1)+'★':'—'}</td><td>${s.role==='Cleaner'?`<button class="btn sm ghost" onclick="loginAs('${s.id}')">App ▸</button>`:''}</td></tr>`).join('');
+  $('staffTbl').innerHTML='<tr><th>Staff</th><th>Role</th><th>Team / Site</th><th>Status</th><th>Clock-in</th><th>Jobs</th><th>Late</th><th>QA</th><th></th></tr>'+L.map(({s,m})=>`<tr><td><div class="row"><span class="av">${ini(s.name)}</span><div><b>${s.name}</b><br><span class="muted">${s.id}</span></div></div></td><td>${s.role}</td><td>${s.team||'—'}<br><span class="muted">${site(s.site).name}</span></td><td>${staffState(s)}</td><td>${fmt(s.clockIn)}</td><td>${m.count?m.done+'/'+m.count:'—'}</td><td>${m.late?`<b style="color:var(--rust)">${m.late}</b>`:'0'}</td><td>${m.qa?m.qa.toFixed(1)+'★':'—'}</td><td>${window.LIVE?`<span style="white-space:nowrap"><button class="btn sm ghost" onclick="activatePhone('${s.id}')">📱 Activate</button> <button class="btn sm ghost" title="Block this person's phones" onclick="revokePhones('${s.id}')">📵</button></span>`:s.role==='Cleaner'?`<button class="btn sm ghost" onclick="loginAs('${s.id}')">App ▸</button>`:''}</td></tr>`).join('');
 }
 function renderQuality(){
   $('slaSite').innerHTML=SITES.map(s=>{const m=metrics(S.tasks.filter(t=>t.site===s.id));return `<div style="margin-bottom:10px"><div class="row" style="justify-content:space-between;font-size:13.5px"><b>${s.name}</b><span>${m.sla}% · ${m.qa?m.qa.toFixed(1)+'★':'—'}</span></div><div class="bar"><i style="width:${m.sla}%;background:${m.sla>=95?'var(--moss)':m.sla>=85?'var(--amber)':'var(--rust)'}"></i></div></div>`}).join('');
@@ -606,7 +631,7 @@ function openTask(id,refresh){
     <div class="card"><h3>Assigned to</h3><div class="row"><span class="av">${ini(s.name)}</span><div><b>${s.name}</b><br><span class="muted">${s.id} · ${s.team||''} · ${staffState(s)}</span></div></div>
       ${isDone(t.status)?'':`<div class="row" style="margin-top:10px"><select id="reSel">${cleaners.map(c=>`<option value="${c.id}" ${c.id===s.id?'selected':''}>${c.name} — ${c.status}</option>`).join('')}</select><button class="btn sm" onclick="doReassign('${t.id}')">Reassign</button></div>`}</div>
     <div class="card"><h3>Checklist ${t.checklist.filter(c=>c.ok).length}/${t.checklist.length}</h3>${t.checklist.map(c=>`<div class="ck">${c.ok?'✅':'⬜'} ${c.t}</div>`).join('')}</div>
-    <div class="card"><h3>Photo proof</h3><div class="photos">${t.photos.length?t.photos.map((p,i)=>`<div class="ph" style="${p.startsWith('data:')?`background-image:url(${p})`:`background:linear-gradient(135deg,${i?'#5E8C74,#2F6F4E':'#9B8E78,#6E6352'})`}"><span>${i?'AFTER':'BEFORE'} · ${fmt(i?t.end:t.start)}</span></div>`).join(''):'<span class="note">No photos yet</span>'}</div></div>
+    <div class="card"><h3>Photo proof</h3><div class="photos">${t.photos.length?t.photos.map((p,i)=>`<div class="ph" style="${/^(data|https?|blob):/.test(p)?`background-image:url(${p})`:`background:linear-gradient(135deg,${i?'#5E8C74,#2F6F4E':'#9B8E78,#6E6352'})`}"><span>${i?'AFTER':'BEFORE'} · ${fmt(i?t.end:t.start)}</span></div>`).join(''):'<span class="note">No photos yet</span>'}</div></div>
     ${t.status==='done'||t.status==='verified'||t.status==='rework'?`<div class="card"><h3>Supervisor inspection</h3><div class="rate">${[1,2,3,4,5].map(r=>`<button class="${t.rating>=r?'on':''}" onclick="verify(S.tasks.find(x=>x.id==='${t.id}'),${r});save();render()">★</button>`).join('')}</div><div class="note">1–2★ sends the job back for rework automatically.</div></div>`:''}
     <div class="card"><h3>Audit trail</h3><div class="tl">${t.log.slice().reverse().map(l=>`<div><b>${fmt(l.t)}</b> ${l.m}</div>`).join('')}</div></div>
   </div>`;
@@ -676,6 +701,7 @@ function tone(type){
 }
 const ZI=[[/Toilet/,'🚽'],[/Lobby|Reception/,'🛎️'],[/Stair/,'🪜'],[/Lift/,'🛗'],[/Kitchen|Pantry/,'🍳'],[/Dining/,'🍽️'],[/Wash/,'🚰'],[/Grease/,'🛢️'],[/Bin|Waste/,'🗑️'],[/Garden|Yard|Outdoor/,'🌳'],[/Meeting/,'👥'],[/Corridor/,'🚪'],[/Exec|Office/,'💼'],[/Gym/,'🏋️'],[/Roof/,'🏙️'],[/Laundry/,'🧺'],[/Exam/,'🩺'],[/Pharmacy/,'💊'],[/Clinical/,'☣️'],[/Waiting/,'🪑'],[/Loading/,'🚚'],[/Aisle|Store/,'📦'],[/Locker/,'🔐'],[/Room/,'🛏️'],[/Level|Ramp|Entrance/,'🚗'],[/Guard/,'💂'],[/Drain/,'💧'],[/Podium/,'🏛️']];
 const zi=z=>(ZI.find(([r])=>r.test(z))||[0,'🧹'])[1];
+function sic(id){return SI[id]||(site(id)&&site(id).icon)||'🏢'}
 const SI={HQ:'🏢',TA:'🏙️',TB:'🏬',CN:'🍲',CL:'🏥',WH:'🏭',GH:'🏨',CP:'🅿️'};
 const CI=[[/Wash bins/i,'🚿'],[/Sweep|mop|Scrub/i,'🧹'],[/Wipe|glass/i,'🧽'],[/bins|liners|Collect/i,'🗑️'],[/soap|Refill/i,'🧻'],[/WC|urinal/i,'🚽'],[/odour/i,'🌸'],[/Cordon|wet sign|Remove sign/i,'🚧'],[/Sign check/i,'✍️'],[/furniture/i,'🪑'],[/Disinfect/i,'🦠'],[/spill/i,'💧'],[/Segregate/i,'♻️'],[/Transport/i,'🚚'],[/Dust/i,'🪶'],[/Restore|inspect/i,'👀']];
 const ci=c=>(CI.find(([r])=>r.test(c))||[0,'✋'])[1];
@@ -698,7 +724,7 @@ function renderPhone(){
   const s=mob.staff&&st(mob.staff);
   if(!s){ // login: pick site, then your face
     nav=false;
-    if(!mob.site){sayKey='who';body=`<div class="kq">🏢 ❓<small>${tx('where')}</small></div><div class="kgrid">${SITES.map(x=>`<button class="ktile" onclick="kgo({site:'${x.id}',say:'who'})"><span>${SI[x.id]}</span><small>${x.name}</small></button>`).join('')}</div>`}
+    if(!mob.site){sayKey='who';body=`<div class="kq">🏢 ❓<small>${tx('where')}</small></div><div class="kgrid">${SITES.map(x=>`<button class="ktile" onclick="kgo({site:'${x.id}',say:'who'})"><span>${sic(x.id)}</span><small>${x.name}</small></button>`).join('')}</div>`}
     else{sayKey='who';const ppl=S.staff.filter(x=>x.role==='Cleaner'&&x.site===mob.site);
       body=`<button class="kback" onclick="kgo({site:null})">⬅</button><div class="kq">👤 ❓<small>${tx('who')}</small></div><div class="kgrid k3">${ppl.map(p=>`<button class="kface" onclick="tone('ok');kgo({staff:'${p.id}',tab:'jobs',say:'${p.clockIn?'home':'start'}'})"><span class="kav" style="background:${avc(p.id)}">${ini(p.name)}</span><b>${p.id.slice(3)}</b><small>${p.name.split(' ')[0]}</small></button>`).join('')}</div>`}
     sc.innerHTML=head(`<span class="klogo">HPM</span>`)+`<div class="kbody">${body}</div>`;mob.lastSay=sayKey;return;
@@ -723,7 +749,7 @@ function renderPhone(){
     sayKey='start';nav=false;
     body=`<div class="kq">☀️<small>${kt(now())}</small></div>
       <button class="kgiant green" onclick="clock(true)">▶<small>${tx('start')}</small></button>
-      <button class="kbtn ghost" onclick="kgo({staff:null,site:null})">⬅ 👤</button>`;
+      ${window.LIVE?'':`<button class="kbtn ghost" onclick="kgo({staff:null,site:null})">⬅ 👤</button>`}`;
   } else if(s.status==='break'){
     sayKey='home';nav=false;
     body=`<div class="kq">☕<small>${tx('brk')}</small></div><button class="kgiant green" onclick="toggleBreak()">▶<small>${tx('back')}</small></button>`;
@@ -733,9 +759,9 @@ function renderPhone(){
     const bar=`<div class="ksteps">${STEPS.map((x,i)=>`<span class="${i<k?'ok':i===k?'now':''}">${i<k?'✔':x[0]}</span>`).join('')}</div>`;
     const top=`<div class="kjobhead" style="border-color:${SC[eff(t)]}"><span class="kzi">${zi(t.zone)}</span><div><b>${kt(t.due)}</b><small>${t.zone} · ${t.qr}</small></div>${t.pri==='Urgent'?'<span class="kurg">🚨</span>':''}</div>`;
     if(k===0) body=`${bar}${top}<button class="kgiant blue" onclick="tone('ok');kgo({modal:'scan',say:'scan'})">📷<small>${tx('scan')}</small></button>`;
-    if(k===1) body=`${bar}${top}<button class="kgiant blue" onclick="snap('${t.id}')">📸<small>${tx('before')}</small></button><button class="kskip" onclick="fakePhoto('${t.id}')">demo: use sample photo</button>`;
+    if(k===1) body=`${bar}${top}<button class="kgiant blue" onclick="snap('${t.id}')">📸<small>${tx('before')}</small></button>${window.LIVE?'':`<button class="kskip" onclick="fakePhoto('${t.id}')">demo: use sample photo</button>`}`;
     if(k===2) body=`${bar}<div class="kgrid">${t.checklist.map((c,i)=>`<button class="ktile ${c.ok?'on':''}" onclick="ckT('${t.id}',${i},${!c.ok})"><span>${c.ok?'✅':ci(c.t)}</span><small>${c.t}</small></button>`).join('')}</div>`;
-    if(k===3) body=`${bar}${top}<div class="kph" style="${t.photos[0]?.startsWith?.('data:')?`background-image:url(${t.photos[0]})`:''}"><span>1</span></div><button class="kgiant blue" onclick="snap('${t.id}')">📸<small>${tx('after')}</small></button><button class="kskip" onclick="fakePhoto('${t.id}')">demo: use sample photo</button>`;
+    if(k===3) body=`${bar}${top}<div class="kph" style="${/^(data|https?|blob):/.test(t.photos[0]||'')?`background-image:url(${t.photos[0]})`:''}"><span>1</span></div><button class="kgiant blue" onclick="snap('${t.id}')">📸<small>${tx('after')}</small></button>${window.LIVE?'':`<button class="kskip" onclick="fakePhoto('${t.id}')">demo: use sample photo</button>`}`;
     if(k===4) body=`${top}<div class="kbig-msg"><span>✅</span><b style="color:var(--moss)">${tx('done')}</b><div style="font-size:34px;color:var(--gold)">${t.rating?'★'.repeat(t.rating):'⏳'}</div></div>`;
     body+=`<button class="kback" onclick="kgo({open:null,say:'home'})">⬅</button>`;
   } else if(mob.tab==='help'){
@@ -748,11 +774,11 @@ function renderPhone(){
     else body=`<div class="kq">🆘<small>${tx('help')}</small></div><div class="kgrid">${PROB.map(p=>`<button class="ktile red" onclick="tone('ok');kgo({prob:'${p[0]}'})"><span>${p[1]}</span><small>${tx(p[0])}</small></button>`).join('')}</div>`;
   } else if(mob.tab==='me'){
     sayKey='home';const m=staffStats(s.id);
-    body=`<div class="kme"><span class="kav big" style="background:${avc(s.id)}">${ini(s.name)}</span><b>${s.name}</b><small>${s.id} · ${SI[s.site]} ${site(s.site).name}</small>
+    body=`<div class="kme"><span class="kav big" style="background:${avc(s.id)}">${ini(s.name)}</span><b>${s.name}</b><small>${s.id} · ${sic(s.site)} ${site(s.site).name}</small>
       <div class="kstars">${m.qa?'★'.repeat(Math.round(m.qa))+'☆'.repeat(5-Math.round(m.qa)):'☆☆☆☆☆'}</div>
       <div class="kchecks">${'✅'.repeat(Math.min(done.length,15))}${'⬜'.repeat(Math.min(open.length,10))}</div></div>
       <div class="row" style="gap:10px"><button class="kbtn gold" style="flex:1" onclick="toggleBreak()">☕<br><small>${tx('brk')}</small></button><button class="kbtn ghost" style="flex:1" onclick="clock(false)">🌙<br><small>${tx('gohome')}</small></button></div>
-      <button class="kbtn ghost" onclick="kgo({staff:null,site:null})">⬅ 👤</button>`;
+      ${window.LIVE?'':`<button class="kbtn ghost" onclick="kgo({staff:null,site:null})">⬅ 👤</button>`}`;
   } else {
     const nx=open.find(t=>eff(t)!=='pending'||true);
     sayKey='home';
@@ -798,7 +824,7 @@ document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
 ['fq','fs','fsite','fteam','fpri'].forEach(i=>$(i).oninput=renderTasks);
 ['sq','sst','steam','ssort'].forEach(i=>$(i).oninput=renderStaff);
 $('asStaff').onchange=e=>{mob={staff:e.target.value,tab:'jobs',open:null,modal:null};renderPhone()};
-function route(){const k=location.hash==='#cleaner';document.body.classList.toggle('kiosk',k);if(k){mob={staff:null,site:null,tab:'jobs',open:null,modal:null};go('mobile')}}
+function route(){if(window.LIVE)return;const k=location.hash==='#cleaner';document.body.classList.toggle('kiosk',k);if(k){mob={staff:null,site:null,tab:'jobs',open:null,modal:null};go('mobile')}}
 addEventListener('hashchange',route);
 $('simToggle').onclick=e=>{e.preventDefault();simOn=!simOn;e.target.textContent=simOn?'pause':'resume';toast(simOn?'Simulation running':'Simulation paused')};
 $('resetBtn').onclick=e=>{e.preventDefault();if(e.target.dataset.armed){delete e.target.dataset.armed;e.target.textContent='Reset demo data';try{localStorage.removeItem(KEY)}catch(_){};seed();fillSelects();mob={staff:null,tab:'jobs',open:null,modal:null};render();toast('Demo data reset')}else{e.target.dataset.armed=1;e.target.textContent='Click again to confirm reset'}};
@@ -812,8 +838,11 @@ function exportCSV(){
 }
 setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString()},1000);
 
-load();fillSelects();if(location.hash==='#cleaner')route();else render();
-setInterval(tick,4000);
+if(!window.LIVE){load();fillSelects();if(location.hash==='#cleaner')route();else render();setInterval(tick,4000);}
 </script>
+<script src="vendor/supabase.js"></script>
+<script src="vendor/jsQR.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="live.js"></script>
 </body>
 </html>

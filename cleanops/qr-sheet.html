@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HPM CleanOps — Zone QR stickers</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap');
+:root{--navy:#1F3864;--gold:#C9A227;--cream:#F7F1E6;--muted:#7A7365}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',sans-serif;background:var(--cream);color:#23241F}
+.bar{background:var(--navy);color:#fff;padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar h1{font-family:'Oswald';font-size:20px;margin:0}
+.bar .sp{flex:1}
+select,button{font:inherit;font-size:16px;padding:8px 12px;border-radius:6px;border:0}
+button{background:var(--gold);color:var(--navy);font-family:'Oswald';letter-spacing:.05em;cursor:pointer}
+.note{padding:10px 18px;color:var(--muted);font-size:14px}
+.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;padding:8mm;max-width:210mm;margin:0 auto;background:#fff}
+.tag{border:2px dashed #bbb;border-radius:4mm;padding:4mm;text-align:center;break-inside:avoid;page-break-inside:avoid}
+.tag .top{display:flex;align-items:center;justify-content:center;gap:3mm}
+.tag .ic{font-size:30px}
+.tag .site{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tag .zn{font-family:'Oswald';font-size:16px;color:var(--navy)}
+.tag svg{width:100%;height:auto;display:block;margin:2mm 0}
+.tag .code{font-family:'Oswald';font-size:22px;letter-spacing:2px;color:var(--navy)}
+.tag .brand{font-size:10px;color:var(--muted)}
+@media print{.bar,.note{display:none}body{background:#fff}.sheet{padding:0;gap:6mm}@page{size:A4;margin:10mm}}
+</style>
+</head>
+<body>
+<div class="bar"><h1>Zone QR stickers</h1><span class="sp"></span><select id="site" aria-label="Site"></select><button onclick="print()">Print</button></div>
+<div class="note" id="note">Print on sticker paper (or plain paper and laminate). Stick each one at the entrance of its zone, at eye height, out of the rain. Cleaners must scan it to start a job there.</div>
+<div class="sheet" id="sheet"></div>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>
+{
+const DEMO=[['HQ','Head Office','🏢',['Lobby','Lift Hall','Toilet M1','Toilet F1','Meeting Rm','Pantry','Corridor 2F','Exec Floor']],
+ ['TA','Tower A','🏙️',['Lobby','Stairs','Toilet M','Toilet F','Gym','Corridor','Bin Room','Rooftop']],
+ ['TB','Tower B','🏬',['Lobby','Stairs','Toilet M','Toilet F','Corridor','Laundry','Bin Room','Podium']],
+ ['CN','Canteen','🍲',['Dining Hall','Kitchen','Wash Area','Toilet M','Toilet F','Store','Outdoor Seat','Grease Trap']],
+ ['CL','Clinic','🏥',['Reception','Waiting','Exam Rm 1','Exam Rm 2','Toilet','Pharmacy','Corridor','Clinical Waste']],
+ ['WH','Warehouse','🏭',['Loading Bay','Aisle A','Aisle B','Office','Toilet','Locker Rm','Yard','Bin Area']],
+ ['GH','Guest House','🏨',['Reception','Room 101-105','Room 201-205','Toilet','Laundry','Garden','Corridor','Kitchenette']],
+ ['CP','Car Park','🅿️',['Level B1','Level B2','Ramp','Entrance','Guard Post','Drainage','Stairs','Bin Point']]]
+ .map(([id,name,icon,z])=>({id,name,icon,zones:z.map((n,i)=>({id:id+'-'+String(i+1).padStart(2,'0'),name:n}))}));
+const ZI=[[/Toilet/,'🚽'],[/Lobby|Reception/,'🛎️'],[/Stair/,'🪜'],[/Lift/,'🛗'],[/Kitchen|Pantry/,'🍳'],[/Dining/,'🍽️'],[/Wash/,'🚰'],[/Grease/,'🛢️'],[/Bin|Waste/,'🗑️'],[/Garden|Yard|Outdoor/,'🌳'],[/Meeting/,'👥'],[/Corridor/,'🚪'],[/Exec|Office/,'💼'],[/Gym/,'🏋️'],[/Roof/,'🏙️'],[/Laundry/,'🧺'],[/Exam/,'🩺'],[/Pharmacy/,'💊'],[/Clinical/,'☣️'],[/Waiting/,'🪑'],[/Loading/,'🚚'],[/Aisle|Store/,'📦'],[/Locker/,'🔐'],[/Room/,'🛏️'],[/Level|Ramp|Entrance/,'🚗'],[/Guard/,'💂'],[/Drain/,'💧'],[/Podium/,'🏛️']];
+const zi=z=>(ZI.find(([r])=>r.test(z))||[0,'🧹'])[1];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let SITES=DEMO;
+const sel=document.getElementById('site'),sheet=document.getElementById('sheet');
+function draw(){
+  const list=SITES.filter(s=>!sel.value||s.id===sel.value);
+  sheet.innerHTML=list.flatMap(s=>s.zones.map(z=>{
+    const q=qrcode(0,'M');q.addData(z.id);q.make();
+    return `<div class="tag"><div class="top"><span class="ic">${zi(z.name)}</span><div><div class="site">${esc(s.name)}</div><div class="zn">${esc(z.name)}</div></div></div>
+      ${q.createSvgTag({cellSize:6,margin:1,scalable:true})}<div class="code">${esc(z.id)}</div><div class="brand">HPM CleanOps · scan to start</div></div>`})).join('');
+}
+async function boot(){
+  if(window.LIVE&&window.supabase){
+    const db=supabase.createClient(CLEANOPS_CONFIG.SUPABASE_URL,CLEANOPS_CONFIG.SUPABASE_ANON_KEY);
+    const [{data:s,error:e1},{data:z,error:e2}]=await Promise.all([db.from('sites').select('*').order('id'),db.from('zones').select('*').eq('active',true).order('id')]);
+    if(e1||e2||!s||!s.length){document.getElementById('note').textContent='Sign in to the Control Room first (same browser), then reopen this page.';SITES=[];}
+    else SITES=s.map(x=>({...x,zones:z.filter(q=>q.site_id===x.id)}));
+  } else document.getElementById('note').textContent+=' (Demo zones shown.)';
+  sel.innerHTML='<option value="">All sites</option>'+SITES.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  sel.onchange=draw;draw();
+}
+boot();
+}
+</script>
+</body>
+</html>
