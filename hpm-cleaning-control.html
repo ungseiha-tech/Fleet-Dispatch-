@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1F3864">
 <title>HPM CleanOps — Cleaning Works Control (Demo)</title>
-<meta name="claude:search" content="A demo control room for monitoring cleaning work across 8 sites and 200 staff. Supervisors watch a live site map, KPIs, alerts and team performance, reassign overdue jobs and rate completed work. A built-in phone view shows the cleaner app with QR check-in, checklists, before and after photos and issue reporting. Similar to a facility management or janitorial workforce tracking app.">
+<meta name="claude:search" content="A demo control room for monitoring cleaning work across 8 sites and 200 staff. Supervisors watch a live site map, KPIs, alerts and team performance, reassign overdue jobs and rate completed work. A picture-only cleaner phone app, usable without reading, guides each job with big icons, colours, sounds and spoken Khmer: QR check-in, tap-a-picture checklist, before and after photos and a red help button. Similar to a facility management or janitorial workforce tracking app.">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;600;700&display=swap');
 :root{
   --navy:#1F3864;--navy2:#2A4A80;--gold:#C9A227;--cream:#F7F1E6;--ink:#23241F;
   --rust:#A33636;--moss:#2F6F4E;--amber:#C27C0E;--sky:#2F6FA8;--muted:#7A7365;--line:#E4DFD0;--card:#FFFEFB;
@@ -133,6 +133,91 @@ input,select,textarea{font:inherit;padding:9px 10px;border:1px solid var(--line)
 .qr{width:170px;height:170px;margin:10px auto;border:3px solid var(--navy);border-radius:10px;position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,#000 0 6px,#fff 6px 12px),#fff;opacity:.85}
 .qr:after{content:"";position:absolute;left:0;right:0;height:3px;background:#ff3b3b;animation:scan 1.6s linear infinite;box-shadow:0 0 10px #ff3b3b}
 @keyframes scan{0%{top:0}50%{top:calc(100% - 3px)}100%{top:0}}
+/* picture-first cleaner app */
+.screen{font-family:'Kantumruy Pro','Source Sans 3',sans-serif}
+.khead{display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;padding:20px 14px 12px}
+.khead .sp{flex:1}
+.klogo{background:var(--gold);color:var(--navy);font-family:'Oswald';font-weight:700;padding:6px 10px;border-radius:8px}
+.kclock{font-family:'Oswald';font-size:26px}
+.kmini{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:12px;min-width:48px;height:48px;font-size:20px;padding:0 10px}
+.kbody{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.kav{width:44px;height:44px;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;border:3px solid #fff}
+.kav.big{width:96px;height:96px;font-size:34px}
+.kq{text-align:center;font-size:54px;line-height:1.1}
+.kq small{display:block;font-size:20px;color:var(--navy);font-weight:700;margin-top:4px}
+.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kgrid.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ktile{border:4px solid var(--line);background:#fff;border-radius:22px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:120px;justify-content:center;transition:transform .1s}
+.ktile:active,.kface:active,.kgiant:active,.kbtn:active,.khero:active,.krow:active{transform:scale(.95)}
+.ktile span{font-size:52px;line-height:1}
+.ktile small{font-size:13px;color:var(--muted);text-align:center;line-height:1.2}
+.ktile.on{background:#E6F2EA;border-color:var(--moss)}
+.ktile.red{border-color:#E9C9C4}
+.kface{border:0;background:#fff;border-radius:18px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;border:3px solid var(--line)}
+.kface .kav{width:64px;height:64px;font-size:22px}
+.kface b{font-family:'Oswald';font-size:20px;color:var(--navy)}
+.kface small{font-size:12px;color:var(--muted)}
+.kgiant{border:0;border-radius:32px;color:#fff;font-size:88px;line-height:1;padding:34px 10px 22px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.kgiant small{font-size:22px;font-weight:700}
+.kgiant.green,.kbtn.green{background:var(--moss)}.kgiant.blue{background:var(--sky)}
+.kbtn{border:0;border-radius:18px;background:var(--navy);color:#fff;font-size:26px;padding:16px;min-height:64px;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+.kbtn small{font-size:15px}
+.kbtn.ghost{background:#fff;color:var(--navy);border:3px solid var(--line);box-shadow:none}
+.kbtn.gold{background:var(--gold);color:var(--navy)}.kbtn.red{background:var(--rust)}
+.kback{border:0;background:#fff;border:3px solid var(--line);border-radius:16px;font-size:28px;height:60px;color:var(--navy)}
+.kskip{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:13px}
+.khero{border:0;border-radius:28px;background:var(--c);color:#fff;padding:22px 16px;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:14px;align-items:center;text-align:left;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.khero .kzi{grid-row:span 2;font-size:70px;background:rgba(255,255,255,.2);border-radius:20px;padding:6px 10px}
+.khero .ktime{font-family:'Oswald';font-size:40px;line-height:1}
+.khero small{font-size:14px;opacity:.9}
+.khero .kplay{grid-row:span 2;grid-column:3;font-size:44px;background:#fff;color:var(--c);width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.klist{display:flex;flex-direction:column;gap:8px}
+.krow{border:0;background:#fff;border-radius:16px;display:flex;align-items:center;gap:14px;padding:8px 14px;border-left:12px solid var(--c);min-height:64px}
+.krow span{font-size:34px}.krow b{font-family:'Oswald';font-size:24px;color:var(--navy)}
+.krow i{margin-left:auto;width:22px;height:22px;border-radius:50%;background:var(--c)}
+.kdone{display:flex;flex-wrap:wrap;gap:6px}
+.kdone span{position:relative;font-size:28px;background:#E6F2EA;border-radius:12px;padding:4px 6px}
+.kdone i{position:absolute;right:-4px;bottom:-4px;font-size:13px;background:var(--moss);color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-style:normal}
+.ksteps{display:flex;justify-content:space-between;gap:4px}
+.ksteps span{flex:1;height:50px;border-radius:14px;background:#EEE9DC;display:flex;align-items:center;justify-content:center;font-size:24px;opacity:.55}
+.ksteps .ok{background:var(--moss);color:#fff;opacity:1}
+.ksteps .now{background:var(--gold);opacity:1;transform:scale(1.12);box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.kjobhead{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:10px 14px;border-left:12px solid}
+.kjobhead .kzi{font-size:48px}.kjobhead b{font-family:'Oswald';font-size:30px;color:var(--navy);display:block;line-height:1}.kjobhead small{color:var(--muted);font-size:13px}
+.kurg{margin-left:auto;font-size:34px}
+.kbig-msg{border-radius:26px;background:#fff;padding:26px 12px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
+.kbig-msg span{font-size:96px;line-height:1}.kbig-msg b{font-size:26px}
+.kchecks{font-size:24px;letter-spacing:2px;word-break:break-all}
+.kstars{font-size:40px;color:var(--gold)}
+.kme{background:#fff;border-radius:24px;padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.kme b{font-size:22px;color:var(--navy)}.kme small{color:var(--muted)}
+.kph{height:110px;border-radius:16px;background:#D8D0BC center/cover;position:relative}
+.kph span{position:absolute;left:8px;top:8px;background:var(--navy);color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.kview{display:flex;flex-direction:column;gap:12px}
+.kqr{width:220px;height:220px;margin:6px auto;border:6px solid var(--navy);border-radius:22px;position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,#222 0 8px,#fff 8px 16px),#fff;opacity:.85}
+.kqr:after{content:"";position:absolute;left:0;right:0;height:4px;background:#ff3b3b;animation:scan 1.6s linear infinite;box-shadow:0 0 12px #ff3b3b}
+.kzone{text-align:center;font-size:40px}.kzone b{font-family:'Oswald';font-size:26px;color:var(--navy)}
+.kdemo{text-align:center;font-size:12px;color:var(--muted)}
+.knav{display:flex;gap:8px;padding:8px 10px 12px;background:#fff;border-top:1px solid var(--line)}
+.knav button{flex:1;border:3px solid transparent;background:#F4EFE3;border-radius:18px;padding:6px 0;font-size:12px;color:var(--muted);min-height:72px}
+.knav b{display:block;font-size:30px}
+.knav button.on{border-color:var(--navy);color:var(--navy);font-weight:700;background:#fff}
+.knav .sos{background:#FBEDEA}
+.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.shake,.pop,.kqr:after,.live{animation:none}}
+/* cleaner-only mode (#cleaner) */
+body.kiosk .side,body.kiosk .mobnav,body.kiosk #v-mobile .top,body.kiosk .guide{display:none!important}
+body.kiosk .app{grid-template-columns:1fr}
+body.kiosk .main{padding:0}
+body.kiosk .phonewrap{justify-content:center}
+body.kiosk .phone{width:100%;max-width:480px;height:100vh;height:100dvh;border-radius:0;padding:0;box-shadow:none;background:none}
+body.kiosk .screen{border-radius:0;height:100%}
+@media (max-width:760px){#v-mobile .phone{height:calc(100dvh - 140px)}}
+body.kiosk #v-mobile .phone{height:100vh;height:100dvh}
+
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:6px;z-index:99;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .chart{width:100%;height:150px}
@@ -162,7 +247,7 @@ input,select,textarea{font:inherit;padding:9px 10px;border:1px solid var(--line)
     <button class="nav" data-v="tasks"><span class="ic">☑</span>Tasks<span class="pill" id="pillOver">0</span></button>
     <button class="nav" data-v="staff"><span class="ic">☺</span>Staff (200)</button>
     <button class="nav" data-v="quality"><span class="ic">★</span>Quality & Reports</button>
-    <button class="nav" data-v="mobile"><span class="ic">▯</span>Staff Mobile App</button>
+    <button class="nav" data-v="mobile"><span class="ic">▯</span>Cleaner App</button>
     <div class="foot">
       <div><span class="dot live"></span>Live simulation <a href="#" id="simToggle" style="color:var(--gold)">pause</a></div>
       <div id="clock"></div>
@@ -241,21 +326,25 @@ input,select,textarea{font:inherit;padding:9px 10px;border:1px solid var(--line)
 
     <!-- MOBILE -->
     <section id="v-mobile" class="hide">
-      <div class="top hide-m"><div><h1>Staff Mobile App</h1><div class="sub">What each cleaner sees on their phone</div></div></div>
+      <div class="top hide-m"><div><h1>Cleaner App</h1><div class="sub">Pictures, colours and sound: no reading needed</div></div></div>
       <div class="phonewrap">
         <div class="phone"><div class="screen" id="screen"></div></div>
-        <div class="card hide-m" style="max-width:420px">
+        <div class="card hide-m guide" style="max-width:440px">
           <h3>Try it as a cleaner</h3>
-          <label class="note">Log in as</label>
+          <label class="note" for="asStaff">Log in as</label>
           <select id="asStaff" style="margin:6px 0 12px"></select>
           <div class="note">
-            <b>How the control works</b><br>
-            1. Cleaner opens a job and <b>scans the zone QR</b> on the wall — the job can't start anywhere else.<br>
-            2. Takes a <b>BEFORE photo</b>, works through the <b>checklist</b>, takes an <b>AFTER photo</b>.<br>
-            3. Times, photos and location are stamped and sent to the Control Room instantly.<br>
-            4. Supervisor inspects and <b>rates 1–5★</b> or sends it back for <b>rework</b>.<br>
-            5. Cleaner can <b>report an issue</b> (spill, broken item, out of supplies) — it becomes an alert and an urgent job.<br><br>
-            Every change here shows up in the Control Room and Tasks views. Data is saved in this browser.
+            <b>Made for staff who can't read.</b> Every step is a big picture, a colour and a sound, and the app says each instruction out loud in Khmer.<br><br>
+            <b>A cleaner's day: 5 taps</b><br>
+            👤 Tap your own photo to log in<br>
+            ▶ Big green button starts the day<br>
+            📷 Scan the QR sticker on the wall (it won't start in the wrong place)<br>
+            📸 Photo → 🧹 tap each picture as you finish it → 📸 photo → 🎉<br>
+            🆘 Red button: tap a picture (spill, broken, no tissue, danger, sick) and send<br><br>
+            <b>Colours:</b> grey = waiting · blue = doing · green = done · red = late · orange = do again.<br><br>
+            🔊 repeats the spoken instruction. ខ្មែរ/EN switches the small captions.<br><br>
+            <button class="btn gold" onclick="location.hash='cleaner'">Open cleaner-only screen ▸</button>
+            <div style="margin-top:6px">That screen hides the supervisor parts. Put it on a shared or personal phone. Link ending: <b>#cleaner</b></div>
           </div>
         </div>
       </div>
@@ -545,61 +634,157 @@ function openNewTask(){
 function nz(){$('nZone').innerHTML=site($('nSite').value).zones.map(z=>`<option>${z}</option>`).join('')}
 function submitNew(){const t=createTask({site:$('nSite').value,zone:$('nZone').value,type:$('nType').value,pri:$('nPri').value,due:now()+$('nDue').value*60e3,note:$('nNote').value});save();openTask(t.id,true);render();toast('Dispatched to '+st(t.assignee).name)}
 
-/* ============ MOBILE APP ============ */
-function loginAs(id){mob.staff=id;mob.open=null;mob.tab='jobs';$('asStaff').value=id;go('mobile')}
-function renderPhone(){
-  if(!mob.staff){mob.staff=$('asStaff').value}
-  const s=st(mob.staff); const my=S.tasks.filter(t=>t.assignee===s.id).sort((a,b)=>(isDone(a.status)-isDone(b.status))||a.due-b.due);
-  const m=staffStats(s.id);
-  let body='';
-  if(mob.open){
-    const t=S.tasks.find(x=>x.id===mob.open), e=eff(t);
-    body=`<button class="btn sm ghost" onclick="mob.open=null;renderPhone()">‹ Back</button>
-    <div class="mt ${e}" style="margin-top:10px"><div class="h"><span>${t.zone}</span>${tag(e)}</div><div class="m">${site(t.site).name} · ${t.type} · due ${fmt(t.due)} · QR ${t.qr}</div>${t.note?`<div class="m" style="color:var(--rust)">⚑ ${t.note}</div>`:''}</div>
-    ${t.status==='pending'||t.status==='rework'?`<button class="btn gold big" onclick="mob.modal='scan';renderPhone()">⌗ Scan zone QR to start</button><div class="note" style="text-align:center;margin-top:6px">You must be at ${t.zone} to start</div>`:''}
-    ${t.status==='progress'?`
-      <div class="card" style="padding:12px"><h3>Checklist</h3>${t.checklist.map((c,i)=>`<label class="ck"><input type="checkbox" ${c.ok?'checked':''} onchange="ckT('${t.id}',${i},this.checked)"> ${c.t}</label>`).join('')}</div>
-      <div class="card" style="padding:12px;margin-top:10px"><h3>Photos</h3><div class="photos">${t.photos.map((p,i)=>`<div class="ph" style="width:46%;${p.startsWith('data:')?`background-image:url(${p})`:`background:#9B8E78`}"><span>${i?'AFTER':'BEFORE'}</span></div>`).join('')}</div>
-        <button class="btn ghost big" style="margin-top:8px" onclick="snap('${t.id}')">📷 Take ${t.photos.length?'AFTER':'BEFORE'} photo</button></div>
-      <button class="btn green big" style="margin-top:10px" ${t.checklist.every(c=>c.ok)&&t.photos.length>=2?'':'disabled'} onclick="mobDone('${t.id}')">✓ Complete job</button>
-      <div class="note" style="text-align:center;margin-top:6px">${t.checklist.every(c=>c.ok)?'':'Tick every checklist item. '}${t.photos.length>=2?'':'Before & after photos required.'}</div>`:''}
-    ${isDone(t.status)?`<div class="card" style="text-align:center"><div style="font-size:40px">✅</div><b>Completed ${fmt(t.end)}</b><div class="note">${t.status==='verified'?'Inspected: <span class="stars">'+'★'.repeat(t.rating)+'</span>':'Waiting for supervisor inspection'}</div></div>`:''}`;
-  } else if(mob.tab==='jobs'){
-    const open=my.filter(t=>!isDone(t.status));
-    body=`<div class="row" style="gap:8px;margin-bottom:10px">${[['Today',my.length],['Done',m.done],['Late',m.late],['QA',m.qa?m.qa.toFixed(1)+'★':'—']].map(k=>`<div class="card" style="flex:1;padding:8px;text-align:center"><div class="osw" style="font-size:20px;color:var(--navy)">${k[1]}</div><div style="font-size:11px" class="muted">${k[0]}</div></div>`).join('')}</div>
-    <div class="osw muted" style="font-size:12px;letter-spacing:.08em;margin:6px 0">MY JOBS (${open.length} open)</div>
-    ${my.map(t=>{const e=eff(t);return `<div class="mt ${e}" onclick="mob.open='${t.id}';renderPhone()"><div class="h"><span>${t.zone}</span>${tag(e)}</div><div class="m">${t.type} · ${site(t.site).name} · ${fmt(t.due)}</div></div>`}).join('')||'<div class="note">No jobs assigned.</div>'}`;
-  } else if(mob.tab==='report'){
-    body=`<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>Report an issue</h3>
-      <select id="rKind"><option>Spill</option><option>Broken / damaged</option><option>Out of supplies</option><option>Complaint</option><option>Safety hazard</option></select>
-      <select id="rZone">${site(s.site).zones.map(z=>`<option>${z}</option>`).join('')}</select>
-      <textarea id="rMsg" rows="3" placeholder="What happened?"></textarea>
-      <button class="btn ghost big" onclick="snapIssue()">📷 Add photo ${mob.issuePhoto?'✓':''}</button>
-      <button class="btn red big" onclick="sendIssue()">Send to supervisor</button>
-      <div class="note">Spills & complaints automatically create an urgent job.</div></div>`;
-  } else {
-    body=`<div class="card" style="text-align:center"><span class="av" style="width:64px;height:64px;font-size:22px">${ini(s.name)}</span><h2 style="margin:8px 0 0;color:var(--navy)">${s.name}</h2><div class="muted">${s.id} · ${s.role} · ${s.team}</div><div class="muted">${site(s.site).name}</div>
-      <div style="margin:14px 0">${staffState(s)}</div>
-      ${s.clockIn?`<div class="note">Clocked in ${fmt(s.clockIn)}</div><button class="btn ${s.status==='break'?'green':'ghost'} big" style="margin-top:10px" onclick="toggleBreak()">${s.status==='break'?'End break':'Start break'}</button><button class="btn red big" style="margin-top:8px" onclick="clock(false)">Clock out</button>`:`<button class="btn green big" onclick="clock(true)">Clock in (GPS + selfie)</button>`}</div>`;
-  }
-  let modal='';
-  if(mob.modal==='scan'){const t=S.tasks.find(x=>x.id===mob.open);
-    modal=`<div class="modal"><div class="sheet" style="text-align:center"><b class="osw" style="font-size:17px;color:var(--navy)">Scan QR at ${t.zone}</b><div class="qr"></div><div class="note">Demo: choose which QR the camera sees</div>
-    <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><button class="btn green big" onclick="scan('${t.id}','${t.qr}')">QR ${t.qr} — ${t.zone} (correct)</button><button class="btn ghost big" onclick="scan('${t.id}','WRONG')">QR of another zone</button><button class="btn ghost big" onclick="mob.modal=null;renderPhone()">Cancel</button></div></div></div>`}
-  $('screen').innerHTML=`<div class="ph-head"><div style="font-size:11px;color:#B9C2D6;letter-spacing:.08em">HPM CLEANOPS</div><div class="hi">Hi, ${s.name.split(' ')[0]} 👋</div><div style="font-size:12px;color:#DDE3EF">${site(s.site).name} · ${s.clockIn?'On duty':'Not clocked in'}</div></div>
-    <div class="ph-body">${s.clockIn||mob.tab==='me'?body:`<div class="card" style="text-align:center;margin-top:30px"><b>Please clock in to see your jobs</b><button class="btn green big" style="margin-top:12px" onclick="clock(true)">Clock in</button></div>`}</div>
-    <div class="ph-nav">${[['jobs','☑','Jobs'],['report','⚑','Report'],['me','☺','Me']].map(b=>`<button class="${mob.tab===b[0]&&!mob.open?'on':''}" onclick="mob.tab='${b[0]}';mob.open=null;renderPhone()"><b>${b[1]}</b>${b[2]}</button>`).join('')}</div>${modal}`;
+/* ============ MOBILE APP — picture-first, no reading needed ============ */
+let lang='km';
+const kt=t=>t?new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false}):'';
+const T={
+  who:{km:'អ្នកណា?',en:'Who are you?'}, where:{km:'កន្លែងណា?',en:'Which site?'},
+  start:{km:'ចូលធ្វើការ',en:'Start work'}, home:{km:'ការងារ',en:'Jobs'}, help:{km:'មានបញ្ហា',en:'Problem'}, me:{km:'ខ្ញុំ',en:'Me'},
+  scan:{km:'ស្កេន QR',en:'Scan QR'}, before:{km:'ថតរូបមុន',en:'Photo before'}, work:{km:'សម្អាត',en:'Clean'}, after:{km:'ថតរូបក្រោយ',en:'Photo after'},
+  done:{km:'រួចរាល់',en:'Done'}, wrong:{km:'ខុសកន្លែង',en:'Wrong place'}, sent:{km:'បានផ្ញើ',en:'Sent'}, send:{km:'ផ្ញើ',en:'Send'},
+  brk:{km:'សម្រាក',en:'Break'}, back:{km:'ធ្វើការវិញ',en:'Back to work'}, gohome:{km:'ចេញពីការងារ',en:'Go home'}, good:{km:'ល្អណាស់!',en:'Great job!'},
+  next:{km:'ការងារបន្ទាប់',en:'Next job'}, today:{km:'ថ្ងៃនេះ',en:'Today'}, nojob:{km:'គ្មានការងារ',en:'No jobs'},
+  spill:{km:'ទឹកកំពប់',en:'Spill'}, broken:{km:'ខូច',en:'Broken'}, supplies:{km:'អស់សម្ភារៈ',en:'Out of supplies'},
+  complaint:{km:'ត្អូញត្អែរ',en:'Complaint'}, danger:{km:'គ្រោះថ្នាក់',en:'Danger'}, sick:{km:'ឈឺ / របួស',en:'Sick / hurt'},
+};
+const SAY={
+  who:{km:'សូមចុចលើរូបរបស់អ្នក',en:'Tap your picture'},
+  start:{km:'សូមចុចប៊ូតុងពណ៌បៃតង ដើម្បីចូលធ្វើការ',en:'Press the green button to start work'},
+  home:{km:'ចុចប៊ូតុងធំ ដើម្បីចាប់ផ្តើមការងារ',en:'Press the big button to start your job'},
+  scan:{km:'សូមស្កេនកូដ QR នៅលើជញ្ជាំង',en:'Scan the QR code on the wall'},
+  before:{km:'សូមថតរូបមុនពេលសម្អាត',en:'Take a photo before cleaning'},
+  work:{km:'ធ្វើរួចមួយ ចុចលើរូបមួយ',en:'Tap each picture when it is done'},
+  after:{km:'សូមថតរូបក្រោយពេលសម្អាត',en:'Take a photo after cleaning'},
+  good:{km:'ល្អណាស់! ការងាររួចរាល់',en:'Great job! The job is done'},
+  wrong:{km:'ខុសកន្លែងហើយ សូមទៅកន្លែងត្រឹមត្រូវ',en:'Wrong place. Please go to the right place'},
+  help:{km:'តើមានបញ្ហាអ្វី? ចុចលើរូប',en:'What is the problem? Tap a picture'},
+  sent:{km:'បានផ្ញើហើយ អ្នកគ្រប់គ្រងនឹងមកឆាប់ៗ',en:'Sent. Your supervisor is coming'},
+};
+const tx=k=>T[k][lang];
+function say(k){
+  try{const sy=speechSynthesis;sy.cancel();const txt=(SAY[k]||T[k])[lang];const u=new SpeechSynthesisUtterance(txt);
+    const want=lang==='km'?'km':'en';const v=sy.getVoices().find(v=>v.lang.toLowerCase().startsWith(want));
+    if(!v&&lang==='km')return; if(v)u.voice=v;u.lang=lang==='km'?'km-KH':'en-US';u.rate=.9;sy.speak(u)}catch(e){}
 }
-function scan(id,code){const t=S.tasks.find(x=>x.id===id);mob.modal=null;if(code!==t.qr){toast('❌ Wrong location — this QR is not '+t.zone);feed('System','⚠ '+st(t.assignee).name+' scanned wrong QR for '+t.id)}else{startTask(t);t.photos=[];t.checklist.forEach(c=>c.ok=false);toast('✓ Location verified — job started');}save();render()}
-function ckT(id,i,v){const t=S.tasks.find(x=>x.id===id);t.checklist[i].ok=v;save();renderPhone()}
-function mobDone(id){const t=S.tasks.find(x=>x.id===id);finishTask(t);save();render();toast('Job completed — sent for inspection')}
-function clock(on){const s=st(mob.staff);if(on){s.clockIn=now();s.status='idle';feed(s.name,'clocked in')}else{s.clockIn=null;s.status='off';feed(s.name,'clocked out')}save();render()}
-function toggleBreak(){const s=st(mob.staff);s.status=s.status==='break'?'idle':'break';feed(s.name,s.status==='break'?'started break':'ended break');save();render()}
+let ac;
+function tone(type){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const seq=type==='ok'?[660,880]:type==='win'?[523,659,784,1046]:[220,160];
+    seq.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+i*.12;o.type=type==='bad'?'square':'sine';o.frequency.value=f;
+      g.gain.setValueAtTime(.15,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.28);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+.3)})}catch(e){}
+  try{navigator.vibrate?.(type==='bad'?[200,80,200]:50)}catch(e){}
+}
+const ZI=[[/Toilet/,'🚽'],[/Lobby|Reception/,'🛎️'],[/Stair/,'🪜'],[/Lift/,'🛗'],[/Kitchen|Pantry/,'🍳'],[/Dining/,'🍽️'],[/Wash/,'🚰'],[/Grease/,'🛢️'],[/Bin|Waste/,'🗑️'],[/Garden|Yard|Outdoor/,'🌳'],[/Meeting/,'👥'],[/Corridor/,'🚪'],[/Exec|Office/,'💼'],[/Gym/,'🏋️'],[/Roof/,'🏙️'],[/Laundry/,'🧺'],[/Exam/,'🩺'],[/Pharmacy/,'💊'],[/Clinical/,'☣️'],[/Waiting/,'🪑'],[/Loading/,'🚚'],[/Aisle|Store/,'📦'],[/Locker/,'🔐'],[/Room/,'🛏️'],[/Level|Ramp|Entrance/,'🚗'],[/Guard/,'💂'],[/Drain/,'💧'],[/Podium/,'🏛️']];
+const zi=z=>(ZI.find(([r])=>r.test(z))||[0,'🧹'])[1];
+const SI={HQ:'🏢',TA:'🏙️',TB:'🏬',CN:'🍲',CL:'🏥',WH:'🏭',GH:'🏨',CP:'🅿️'};
+const CI=[[/Wash bins/i,'🚿'],[/Sweep|mop|Scrub/i,'🧹'],[/Wipe|glass/i,'🧽'],[/bins|liners|Collect/i,'🗑️'],[/soap|Refill/i,'🧻'],[/WC|urinal/i,'🚽'],[/odour/i,'🌸'],[/Cordon|wet sign|Remove sign/i,'🚧'],[/Sign check/i,'✍️'],[/furniture/i,'🪑'],[/Disinfect/i,'🦠'],[/spill/i,'💧'],[/Segregate/i,'♻️'],[/Transport/i,'🚚'],[/Dust/i,'🪶'],[/Restore|inspect/i,'👀']];
+const ci=c=>(CI.find(([r])=>r.test(c))||[0,'✋'])[1];
+const PROB=[['spill','💧','Spill'],['broken','🔧','Broken / damaged'],['supplies','🧻','Out of supplies'],['complaint','😠','Complaint'],['danger','⚠️','Safety hazard'],['sick','🤕','Staff sick / injured']];
+const COL=['#2F6FA8','#A33636','#2F6F4E','#C27C0E','#6B4AA8','#1F7A80','#B0456E','#5A6B1F'];
+const avc=id=>{const n=parseInt(id.slice(3));return COL[(Math.floor(n/8)+n)%COL.length]};
+const stepOf=t=>t.status==='pending'||t.status==='rework'?0:t.status==='progress'?(t.photos.length<1?1:t.checklist.some(c=>!c.ok)?2:3):4;
+const STEPS=[['📷','scan'],['📸','before'],['🧹','work'],['✨','after'],['✅','done']];
+const SC={pending:'#8A8473',progress:'#2F6FA8',done:'#2F6F4E',verified:'#2F6F4E',overdue:'#A33636',rework:'#C27C0E'};
+
+function loginAs(id){mob={staff:id,tab:'jobs',open:null,modal:null};$('asStaff').value=id;go('mobile')}
+function kgo(o){Object.assign(mob,o);renderPhone();const sp=o.say;if(sp)say(sp)}
+function renderPhone(){
+  const sc=$('screen'); if(!sc)return;
+  const sel=$('asStaff'); if(sel&&mob.staff&&sel.value!==mob.staff)sel.value=mob.staff;
+  const head=(left)=>`<div class="khead">${left}<span class="sp"></span>
+    <button class="kmini" onclick="lang=lang==='km'?'en':'km';renderPhone()" aria-label="Language">${lang==='km'?'ខ្មែរ':'EN'}</button>
+    <button class="kmini" onclick="say(mob.lastSay||'home')" aria-label="Speak">🔊</button></div>`;
+  let body='',nav=true,sayKey='home';
+  const s=mob.staff&&st(mob.staff);
+  if(!s){ // login: pick site, then your face
+    nav=false;
+    if(!mob.site){sayKey='who';body=`<div class="kq">🏢 ❓<small>${tx('where')}</small></div><div class="kgrid">${SITES.map(x=>`<button class="ktile" onclick="kgo({site:'${x.id}',say:'who'})"><span>${SI[x.id]}</span><small>${x.name}</small></button>`).join('')}</div>`}
+    else{sayKey='who';const ppl=S.staff.filter(x=>x.role==='Cleaner'&&x.site===mob.site);
+      body=`<button class="kback" onclick="kgo({site:null})">⬅</button><div class="kq">👤 ❓<small>${tx('who')}</small></div><div class="kgrid k3">${ppl.map(p=>`<button class="kface" onclick="tone('ok');kgo({staff:'${p.id}',tab:'jobs',say:'${p.clockIn?'home':'start'}'})"><span class="kav" style="background:${avc(p.id)}">${ini(p.name)}</span><b>${p.id.slice(3)}</b><small>${p.name.split(' ')[0]}</small></button>`).join('')}</div>`}
+    sc.innerHTML=head(`<span class="klogo">HPM</span>`)+`<div class="kbody">${body}</div>`;mob.lastSay=sayKey;return;
+  }
+  const my=S.tasks.filter(t=>t.assignee===s.id).sort((a,b)=>a.due-b.due);
+  const open=my.filter(t=>!isDone(t.status)), done=my.filter(t=>isDone(t.status));
+  if(mob.modal==='scan'){
+    const t=S.tasks.find(x=>x.id===mob.open);sayKey='scan';nav=false;
+    body=`<div class="kview"><div class="kqr"></div><div class="kzone">${zi(t.zone)} <b>${t.qr}</b></div>
+      <div class="kdemo">Demo — pretend the camera sees:</div>
+      <button class="kbtn green" onclick="scan('${t.id}','${t.qr}')">✅ QR ${t.qr}</button>
+      <button class="kbtn ghost" onclick="scan('${t.id}','X')">❌ other QR</button>
+      <button class="kbtn ghost" onclick="kgo({modal:null})">⬅</button></div>`;
+  } else if(mob.modal==='wrong'){
+    sayKey='wrong';nav=false;
+    body=`<div class="kbig-msg shake" style="background:#FBEDEA"><span>🚫</span><b style="color:var(--rust)">${tx('wrong')}</b></div><button class="kbtn" onclick="kgo({modal:'scan',say:'scan'})">📷 ↻</button>`;
+  } else if(mob.modal==='win'){
+    sayKey='good';nav=false;const r=done.length;
+    body=`<div class="kbig-msg pop" style="background:#E6F2EA"><span>🎉</span><b style="color:var(--moss)">${tx('good')}</b><div class="kchecks">${'✅'.repeat(Math.min(r,12))}</div></div>
+      <button class="kbtn gold" onclick="kgo({modal:null,open:null,tab:'jobs',say:'home'})">▶ ${tx('next')}</button>`;
+  } else if(!s.clockIn){
+    sayKey='start';nav=false;
+    body=`<div class="kq">☀️<small>${kt(now())}</small></div>
+      <button class="kgiant green" onclick="clock(true)">▶<small>${tx('start')}</small></button>
+      <button class="kbtn ghost" onclick="kgo({staff:null,site:null})">⬅ 👤</button>`;
+  } else if(s.status==='break'){
+    sayKey='home';nav=false;
+    body=`<div class="kq">☕<small>${tx('brk')}</small></div><button class="kgiant green" onclick="toggleBreak()">▶<small>${tx('back')}</small></button>`;
+  } else if(mob.open){
+    const t=S.tasks.find(x=>x.id===mob.open), k=stepOf(t);
+    sayKey=STEPS[k][1]==='done'?'good':STEPS[k][1];
+    const bar=`<div class="ksteps">${STEPS.map((x,i)=>`<span class="${i<k?'ok':i===k?'now':''}">${i<k?'✔':x[0]}</span>`).join('')}</div>`;
+    const top=`<div class="kjobhead" style="border-color:${SC[eff(t)]}"><span class="kzi">${zi(t.zone)}</span><div><b>${kt(t.due)}</b><small>${t.zone} · ${t.qr}</small></div>${t.pri==='Urgent'?'<span class="kurg">🚨</span>':''}</div>`;
+    if(k===0) body=`${bar}${top}<button class="kgiant blue" onclick="tone('ok');kgo({modal:'scan',say:'scan'})">📷<small>${tx('scan')}</small></button>`;
+    if(k===1) body=`${bar}${top}<button class="kgiant blue" onclick="snap('${t.id}')">📸<small>${tx('before')}</small></button><button class="kskip" onclick="fakePhoto('${t.id}')">demo: use sample photo</button>`;
+    if(k===2) body=`${bar}<div class="kgrid">${t.checklist.map((c,i)=>`<button class="ktile ${c.ok?'on':''}" onclick="ckT('${t.id}',${i},${!c.ok})"><span>${c.ok?'✅':ci(c.t)}</span><small>${c.t}</small></button>`).join('')}</div>`;
+    if(k===3) body=`${bar}${top}<div class="kph" style="${t.photos[0]?.startsWith?.('data:')?`background-image:url(${t.photos[0]})`:''}"><span>1</span></div><button class="kgiant blue" onclick="snap('${t.id}')">📸<small>${tx('after')}</small></button><button class="kskip" onclick="fakePhoto('${t.id}')">demo: use sample photo</button>`;
+    if(k===4) body=`${top}<div class="kbig-msg"><span>✅</span><b style="color:var(--moss)">${tx('done')}</b><div style="font-size:34px;color:var(--gold)">${t.rating?'★'.repeat(t.rating):'⏳'}</div></div>`;
+    body+=`<button class="kback" onclick="kgo({open:null,say:'home'})">⬅</button>`;
+  } else if(mob.tab==='help'){
+    sayKey='help';
+    if(mob.prob){const p=PROB.find(x=>x[0]===mob.prob);
+      body=`<div class="kbig-msg"><span>${p[1]}</span><b>${tx(p[0])}</b></div>
+        <div class="row" style="gap:10px"><button class="kbtn ghost" style="flex:1" onclick="snapIssue()">📸 ${mob.issuePhoto?'✅':''}</button><button class="kbtn red" style="flex:2" onclick="sendIssue()">📨 ${tx('send')}</button></div>
+        <button class="kback" onclick="kgo({prob:null})">⬅</button>`;}
+    else if(mob.sent){sayKey='sent';body=`<div class="kbig-msg pop" style="background:#E6F2EA"><span>👷‍♂️🏃</span><b style="color:var(--moss)">${tx('sent')} ✅</b></div><button class="kbtn" onclick="kgo({sent:false,tab:'jobs',say:'home'})">🏠</button>`}
+    else body=`<div class="kq">🆘<small>${tx('help')}</small></div><div class="kgrid">${PROB.map(p=>`<button class="ktile red" onclick="tone('ok');kgo({prob:'${p[0]}'})"><span>${p[1]}</span><small>${tx(p[0])}</small></button>`).join('')}</div>`;
+  } else if(mob.tab==='me'){
+    sayKey='home';const m=staffStats(s.id);
+    body=`<div class="kme"><span class="kav big" style="background:${avc(s.id)}">${ini(s.name)}</span><b>${s.name}</b><small>${s.id} · ${SI[s.site]} ${site(s.site).name}</small>
+      <div class="kstars">${m.qa?'★'.repeat(Math.round(m.qa))+'☆'.repeat(5-Math.round(m.qa)):'☆☆☆☆☆'}</div>
+      <div class="kchecks">${'✅'.repeat(Math.min(done.length,15))}${'⬜'.repeat(Math.min(open.length,10))}</div></div>
+      <div class="row" style="gap:10px"><button class="kbtn gold" style="flex:1" onclick="toggleBreak()">☕<br><small>${tx('brk')}</small></button><button class="kbtn ghost" style="flex:1" onclick="clock(false)">🌙<br><small>${tx('gohome')}</small></button></div>
+      <button class="kbtn ghost" onclick="kgo({staff:null,site:null})">⬅ 👤</button>`;
+  } else {
+    const nx=open.find(t=>eff(t)!=='pending'||true);
+    sayKey='home';
+    body=nx?`<button class="khero" style="--c:${SC[eff(nx)]}" onclick="tone('ok');kgo({open:'${nx.id}',say:'${['scan','before','work','after','good'][stepOf(nx)]}'})">
+        <span class="kzi">${zi(nx.zone)}</span><span class="ktime">${eff(nx)==='overdue'?'⏰ ':''}${kt(nx.due)}</span><small>${nx.zone}${nx.pri==='Urgent'?' 🚨':''}</small><span class="kplay">▶</span></button>`
+      :`<div class="kbig-msg"><span>😊</span><b>${tx('nojob')}</b></div>`;
+    body+=`<div class="klist">${open.slice(1).map(t=>`<button class="krow" style="--c:${SC[eff(t)]}" onclick="kgo({open:'${t.id}'})"><span>${zi(t.zone)}</span><b>${kt(t.due)}</b><i></i></button>`).join('')}</div>
+      <div class="kdone">${done.map(t=>`<span title="${t.zone}">${zi(t.zone)}<i>✔</i></span>`).join('')}</div>`;
+  }
+  const nb=(k,ic,lab,cls='')=>`<button class="${mob.tab===k&&!mob.open?'on':''} ${cls}" onclick="tone('ok');kgo({tab:'${k}',open:null,prob:null,sent:false,say:'${k==='help'?'help':'home'}'})"><b>${ic}</b>${tx(lab)}</button>`;
+  sc.innerHTML=head(`<span class="kav" style="background:${avc(s.id)}">${ini(s.name)}</span><span class="kclock">${kt(now())}</span>`)
+    +`<div class="kbody">${body}</div>`+(nav?`<div class="knav">${nb('jobs','🏠','home')}${nb('help','🆘','help','sos')}${nb('me','👤','me')}</div>`:'');
+  mob.lastSay=sayKey;
+}
+function scan(id,code){const t=S.tasks.find(x=>x.id===id);
+  if(code!==t.qr){tone('bad');feed('System','⚠ '+st(t.assignee).name+' scanned wrong QR for '+t.id);save();kgo({modal:'wrong',say:'wrong'});return}
+  tone('ok');startTask(t);t.photos=[];t.checklist.forEach(c=>c.ok=false);save();mob.modal=null;render();say('before')}
+function ckT(id,i,v){const t=S.tasks.find(x=>x.id===id);t.checklist[i].ok=v;tone(v?'ok':'bad');save();renderPhone();if(t.checklist.every(c=>c.ok))say('after')}
+function addPhoto(t,d){t.photos.push(d);t.log.push({t:now(),m:(t.photos.length>1?'AFTER':'BEFORE')+' photo uploaded'});tone('ok');
+  if(t.photos.length>=2&&t.checklist.every(c=>c.ok)){finishTask(t);tone('win');save();mob.modal='win';render();say('good')}else{save();renderPhone();say('work')}}
+function snap(id){const t=S.tasks.find(x=>x.id===id);camCb=d=>addPhoto(t,d);$('camInput').click()}
+function fakePhoto(id){const t=S.tasks.find(x=>x.id===id);const c=document.createElement('canvas');c.width=160;c.height=120;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,160,120);gr.addColorStop(0,t.photos.length?'#7FB08F':'#A39478');gr.addColorStop(1,t.photos.length?'#2F6F4E':'#5E5446');g.fillStyle=gr;g.fillRect(0,0,160,120);g.font='48px serif';g.fillText(t.photos.length?'✨':'🧹',52,78);addPhoto(t,c.toDataURL('image/jpeg',.6))}
+function clock(on){const s=st(mob.staff);if(on){s.clockIn=now();s.status='idle';feed(s.name,'clocked in');tone('win');say('home')}else{s.clockIn=null;s.status='off';feed(s.name,'clocked out');mob.tab='jobs'}save();render()}
+function toggleBreak(){const s=st(mob.staff);s.status=s.status==='break'?'idle':'break';feed(s.name,s.status==='break'?'started break':'ended break');tone('ok');mob.tab='jobs';save();render()}
 let camCb=null;
 $('camInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=320/Math.max(img.width,img.height);c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);camCb(c.toDataURL('image/jpeg',.6))};img.src=URL.createObjectURL(f);e.target.value=''};
-function snap(id){const t=S.tasks.find(x=>x.id===id);camCb=d=>{t.photos.push(d);t.log.push({t:now(),m:(t.photos.length>1?'AFTER':'BEFORE')+' photo uploaded'});save();renderPhone()};$('camInput').click()}
-function snapIssue(){camCb=d=>{mob.issuePhoto=d;renderPhone()};$('camInput').click()}
-function sendIssue(){const s=st(mob.staff),msg=$('rMsg').value.trim()||$('rKind').value;reportIssue({site:s.site,zone:$('rZone').value,kind:$('rKind').value,msg,by:s.id,photo:mob.issuePhoto});mob.issuePhoto=null;save();render();toast('Sent — supervisor alerted')}
+function snapIssue(){camCb=d=>{mob.issuePhoto=d;tone('ok');renderPhone()};$('camInput').click()}
+function sendIssue(){const s=st(mob.staff),p=PROB.find(x=>x[0]===mob.prob);
+  if(p[0]==='sick'){S.issues.push({id:(S.issues.at(-1)?.id||0)+1,t:now(),site:s.site,zone:'—',kind:p[2],msg:s.name+' needs help (sick / injured)',by:s.id,open:true,photo:mob.issuePhoto||null});feed(s.name,'🤕 reported sick / injured')}
+  else reportIssue({site:s.site,kind:p[2],msg:p[2]+' (reported with picture button)',by:s.id,photo:mob.issuePhoto});
+  mob.issuePhoto=null;tone('win');save();kgo({prob:null,sent:true,say:'sent'});render()}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
 
 /* ============ NAV / MISC ============ */
 function go(v,status,team){
@@ -612,7 +797,9 @@ function go(v,status,team){
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
 ['fq','fs','fsite','fteam','fpri'].forEach(i=>$(i).oninput=renderTasks);
 ['sq','sst','steam','ssort'].forEach(i=>$(i).oninput=renderStaff);
-$('asStaff').onchange=e=>{mob.staff=e.target.value;mob.open=null;renderPhone()};
+$('asStaff').onchange=e=>{mob={staff:e.target.value,tab:'jobs',open:null,modal:null};renderPhone()};
+function route(){const k=location.hash==='#cleaner';document.body.classList.toggle('kiosk',k);if(k){mob={staff:null,site:null,tab:'jobs',open:null,modal:null};go('mobile')}}
+addEventListener('hashchange',route);
 $('simToggle').onclick=e=>{e.preventDefault();simOn=!simOn;e.target.textContent=simOn?'pause':'resume';toast(simOn?'Simulation running':'Simulation paused')};
 $('resetBtn').onclick=e=>{e.preventDefault();if(e.target.dataset.armed){delete e.target.dataset.armed;e.target.textContent='Reset demo data';try{localStorage.removeItem(KEY)}catch(_){};seed();fillSelects();mob={staff:null,tab:'jobs',open:null,modal:null};render();toast('Demo data reset')}else{e.target.dataset.armed=1;e.target.textContent='Click again to confirm reset'}};
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)}
@@ -625,7 +812,7 @@ function exportCSV(){
 }
 setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString()},1000);
 
-load();fillSelects();render();
+load();fillSelects();if(location.hash==='#cleaner')route();else render();
 setInterval(tick,4000);
 </script>
 </body>
