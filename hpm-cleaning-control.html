@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1F3864">
+<title>HPM CleanOps — Cleaning Works Control (Demo)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+:root{
+  --navy:#1F3864;--navy2:#2A4A80;--gold:#C9A227;--cream:#F7F1E6;--ink:#23241F;
+  --rust:#A33636;--moss:#2F6F4E;--amber:#C27C0E;--sky:#2F6FA8;--muted:#7A7365;--line:#E4DFD0;--card:#FFFEFB;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--cream);color:var(--ink);font-family:'Source Sans 3',system-ui,sans-serif;font-size:15px}
+h1,h2,h3,.osw{font-family:'Oswald',sans-serif;letter-spacing:.02em}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);width:100%}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+/* sidebar */
+.side{background:var(--navy);color:var(--cream);padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:18px}
+.mark{width:36px;height:36px;border-radius:5px;background:var(--gold);color:var(--navy);display:flex;align-items:center;justify-content:center;font-family:'Oswald';font-weight:700;font-size:15px}
+.brand b{font-family:'Oswald';font-size:18px;display:block;line-height:1}
+.brand small{font-size:11px;color:#B9C2D6;letter-spacing:.06em}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:5px;border:0;background:transparent;color:#DDE3EF;text-align:left;font-family:'Oswald';font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.nav:hover{background:rgba(255,255,255,.08)}
+.nav.active{background:var(--gold);color:var(--navy)}
+.nav .ic{width:20px;text-align:center}
+.nav .pill{margin-left:auto;background:var(--rust);color:#fff;border-radius:10px;padding:0 7px;font-size:11px;font-family:'Source Sans 3';letter-spacing:0}
+.side .foot{margin-top:auto;font-size:12px;color:#B9C2D6;line-height:1.5}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.live{background:#6FCF97;box-shadow:0 0 0 0 rgba(111,207,151,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(111,207,151,0)}100%{box-shadow:0 0 0 0 rgba(111,207,151,0)}}
+/* main */
+.main{padding:22px 26px 90px;min-width:0}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{margin:0;font-size:24px;color:var(--navy)}
+.top .sub{color:var(--muted);font-size:13px}
+.top .sp{flex:1}
+.btn{border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:5px;padding:8px 14px;font-family:'Oswald';font-size:13px;letter-spacing:.06em;text-transform:uppercase;display:inline-flex;gap:6px;align-items:center}
+.btn.ghost{background:transparent;color:var(--navy)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.btn.red{background:var(--rust);border-color:var(--rust)}
+.btn.green{background:var(--moss);border-color:var(--moss)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:16px}
+.card h3{margin:0 0 12px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:8px}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+.kpi{padding:14px}
+.kpi .l{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font-family:'Oswald';font-size:30px;font-weight:600;color:var(--navy);line-height:1.15;margin-top:4px}
+.kpi .d{font-size:12px;color:var(--muted)}
+.kpi.bad .v{color:var(--rust)}.kpi.good .v{color:var(--moss)}
+.two{grid-template-columns:1.6fr 1fr}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* site map */
+.sites{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.site{border:1px solid var(--line);border-radius:6px;padding:10px;background:#fff}
+.site .n{font-family:'Oswald';font-size:14px;color:var(--navy);display:flex;justify-content:space-between}
+.site .n span{color:var(--muted);font-family:'Source Sans 3';font-size:12px}
+.zones{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
+.z{height:26px;border-radius:3px;font-size:10px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;font-weight:600}
+.s-done{background:var(--moss)}.s-verified{background:#1d5a3b}.s-progress{background:var(--sky)}.s-pending{background:#B8B2A3}.s-overdue{background:var(--rust)}.s-rework{background:var(--amber)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+/* feed + alerts */
+.feed{max-height:360px;overflow:auto;display:flex;flex-direction:column}
+.fi{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.fi:last-child{border:0}
+.fi .t{color:var(--muted);font-size:12px;min-width:44px}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:5px;background:#FBEDEA;border-left:4px solid var(--rust);margin-bottom:8px;font-size:13.5px}
+.alert.warn{background:#FBF3E2;border-color:var(--amber)}
+.alert.info{background:#E8F0F8;border-color:var(--sky)}
+.alert .x{margin-left:auto;display:flex;gap:6px;flex-shrink:0}
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding:8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+.tbl td{padding:8px;border-bottom:1px solid #EFEADF;vertical-align:middle}
+.tbl tr.click:hover td{background:#FAF6EC;cursor:pointer}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11.5px;font-weight:600;color:#fff;white-space:nowrap}
+.tag.lite{background:#EEE9DC;color:var(--ink)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters>*{width:auto;min-width:130px}
+.scroll{max-height:62vh;overflow:auto}
+.grid>*{min-width:0}
+.bar{height:8px;background:#EEE9DC;border-radius:4px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--moss)}
+.stars{color:var(--gold);letter-spacing:1px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--navy2);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(20,24,40,.45);display:none;z-index:50}
+.scrim.on{display:block}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(480px,100%);background:var(--cream);z-index:51;transform:translateX(100%);transition:transform .25s;overflow:auto;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
+.drawer.on{transform:none}
+.drawer header{background:var(--navy);color:var(--cream);padding:16px 18px;position:sticky;top:0;z-index:2}
+.drawer header h2{margin:0;font-size:19px}
+.drawer .body{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.ck{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:14px}
+.ck input{width:18px;height:18px}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:14px}
+.tl div{position:relative;padding:4px 0;font-size:13px}
+.tl div:before{content:"";position:absolute;left:-20px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.photos{display:flex;gap:8px;flex-wrap:wrap}
+.ph{width:120px;height:90px;border-radius:5px;background:#E8E2D3 center/cover;display:flex;align-items:flex-end;color:#fff;font-size:11px;font-weight:600;overflow:hidden}
+.ph span{background:rgba(0,0,0,.55);padding:2px 6px;width:100%}
+.rate button{border:0;background:none;font-size:26px;color:#D8D0BC;padding:0 2px}
+.rate button.on{color:var(--gold)}
+/* phone */
+.phonewrap{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+.phone{width:380px;max-width:100%;height:760px;border-radius:40px;background:#111;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.25);flex-shrink:0}
+.screen{background:var(--cream);height:100%;border-radius:30px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.ph-head{background:var(--navy);color:var(--cream);padding:22px 16px 14px}
+.ph-head .hi{font-family:'Oswald';font-size:19px}
+.ph-body{flex:1;overflow:auto;padding:12px}
+.ph-nav{display:flex;border-top:1px solid var(--line);background:#fff}
+.ph-nav button{flex:1;border:0;background:none;padding:10px 0;font-size:11px;color:var(--muted)}
+.ph-nav button.on{color:var(--navy);font-weight:700}
+.ph-nav b{display:block;font-size:18px}
+.mt{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;border-left:5px solid #B8B2A3}
+.mt.progress{border-left-color:var(--sky)}.mt.overdue{border-left-color:var(--rust)}.mt.done,.mt.verified{border-left-color:var(--moss)}.mt.rework{border-left-color:var(--amber)}
+.mt .h{display:flex;justify-content:space-between;font-weight:700;color:var(--navy)}
+.mt .m{font-size:12.5px;color:var(--muted);margin-top:3px}
+.big{width:100%;padding:14px;font-size:15px;justify-content:center;border-radius:8px}
+.modal{position:absolute;inset:0;background:rgba(10,14,30,.6);display:flex;align-items:flex-end;z-index:5}
+.sheet{background:var(--cream);width:100%;border-radius:18px 18px 0 0;padding:16px;max-height:92%;overflow:auto}
+.qr{width:170px;height:170px;margin:10px auto;border:3px solid var(--navy);border-radius:10px;position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,#000 0 6px,#fff 6px 12px),#fff;opacity:.85}
+.qr:after{content:"";position:absolute;left:0;right:0;height:3px;background:#ff3b3b;animation:scan 1.6s linear infinite;box-shadow:0 0 10px #ff3b3b}
+@keyframes scan{0%{top:0}50%{top:calc(100% - 3px)}100%{top:0}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:6px;z-index:99;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.chart{width:100%;height:150px}
+.note{font-size:13px;color:var(--muted);line-height:1.5}
+.mobnav{display:none}
+.hide{display:none!important}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.sites{grid-template-columns:repeat(2,1fr)}.two,.three{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}.side{display:none}
+  .main{padding:14px 12px 90px}
+  .kpis{grid-template-columns:repeat(2,1fr)}.sites{grid-template-columns:1fr}
+  .mobnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navy);z-index:40;padding-bottom:env(safe-area-inset-bottom)}
+  .mobnav button{flex:1;border:0;background:none;color:#B9C2D6;padding:9px 0;font-size:10.5px;font-family:'Oswald';letter-spacing:.05em;text-transform:uppercase}
+  .mobnav button b{display:block;font-size:17px;font-family:'Source Sans 3'}
+  .mobnav button.active{color:var(--gold)}
+  .phone{width:100%;height:auto;min-height:80vh;border-radius:0;padding:0;box-shadow:none;background:none}
+  .screen{border-radius:10px;min-height:80vh}
+  .hide-m{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="mark">HPM</div><div><b>CleanOps</b><small>CLEANING WORKS CONTROL</small></div></div>
+    <button class="nav active" data-v="dash"><span class="ic">◧</span>Control Room</button>
+    <button class="nav" data-v="tasks"><span class="ic">☑</span>Tasks<span class="pill" id="pillOver">0</span></button>
+    <button class="nav" data-v="staff"><span class="ic">☺</span>Staff (200)</button>
+    <button class="nav" data-v="quality"><span class="ic">★</span>Quality & Reports</button>
+    <button class="nav" data-v="mobile"><span class="ic">▯</span>Staff Mobile App</button>
+    <div class="foot">
+      <div><span class="dot live"></span>Live simulation <a href="#" id="simToggle" style="color:var(--gold)">pause</a></div>
+      <div id="clock"></div>
+      <div style="margin-top:8px"><a href="#" id="resetBtn" style="color:#B9C2D6">Reset demo data</a></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <section id="v-dash">
+      <div class="top"><div><h1>Control Room</h1><div class="sub" id="dashSub"></div></div><div class="sp"></div>
+        <button class="btn gold" onclick="openNewTask()">＋ Urgent job</button></div>
+      <div class="grid kpis" id="kpis"></div>
+      <div class="grid two" style="margin-top:14px">
+        <div class="card"><h3>Live site map <span class="muted" style="text-transform:none;letter-spacing:0">— click a zone</span></h3>
+          <div class="sites" id="sites"></div>
+          <div class="legend"><span><i class="s-pending"></i>Pending</span><span><i class="s-progress"></i>In progress</span><span><i class="s-done"></i>Done</span><span><i class="s-verified"></i>Verified</span><span><i class="s-rework"></i>Rework</span><span><i class="s-overdue"></i>Overdue</span></div>
+        </div>
+        <div class="grid" style="align-content:start">
+          <div class="card"><h3>⚠ Alerts needing action</h3><div id="alerts" style="max-height:290px;overflow:auto"></div></div>
+          <div class="card"><h3>Completion by hour</h3><svg class="chart" id="hourChart"></svg></div>
+        </div>
+      </div>
+      <div class="grid two" style="margin-top:14px">
+        <div class="card"><h3>Team performance today</h3><div class="scroll" style="max-height:340px"><table class="tbl" id="teamTbl"></table></div></div>
+        <div class="card"><h3>Live activity feed</h3><div class="feed" id="feed"></div></div>
+      </div>
+    </section>
+
+    <!-- TASKS -->
+    <section id="v-tasks" class="hide">
+      <div class="top"><div><h1>Tasks</h1><div class="sub">Every cleaning job, its proof, and who did it</div></div><div class="sp"></div>
+        <button class="btn gold" onclick="openNewTask()">＋ New task</button></div>
+      <div class="card">
+        <div class="filters">
+          <input id="fq" placeholder="Search zone, staff, task…" style="min-width:200px;flex:1">
+          <select id="fs"><option value="">All statuses</option><option value="overdue">Overdue</option><option value="pending">Pending</option><option value="progress">In progress</option><option value="done">Done (awaiting check)</option><option value="verified">Verified</option><option value="rework">Rework</option></select>
+          <select id="fsite"></select>
+          <select id="fteam"></select>
+          <select id="fpri"><option value="">All priorities</option><option>Urgent</option><option>High</option><option>Normal</option></select>
+        </div>
+        <div class="scroll"><table class="tbl" id="taskTbl"></table></div>
+        <div class="note" id="taskCount" style="margin-top:8px"></div>
+      </div>
+    </section>
+
+    <!-- STAFF -->
+    <section id="v-staff" class="hide">
+      <div class="top"><div><h1>Staff</h1><div class="sub">200 staff · live status, workload and quality</div></div></div>
+      <div class="grid kpis" id="staffKpis" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
+      <div class="card" style="margin-top:14px">
+        <div class="filters">
+          <input id="sq" placeholder="Search name or ID…" style="flex:1;min-width:200px">
+          <select id="sst"><option value="">All statuses</option><option value="working">On task</option><option value="idle">On duty – idle</option><option value="break">On break</option><option value="off">Not clocked in</option></select>
+          <select id="steam"></select>
+          <select id="ssort"><option value="done">Sort: tasks done</option><option value="qa">Sort: quality score</option><option value="late">Sort: late tasks</option><option value="name">Sort: name</option></select>
+        </div>
+        <div class="scroll"><table class="tbl" id="staffTbl"></table></div>
+      </div>
+    </section>
+
+    <!-- QUALITY -->
+    <section id="v-quality" class="hide">
+      <div class="top"><div><h1>Quality & Reports</h1><div class="sub">Inspections, SLA and ranking — export for management</div></div><div class="sp"></div>
+        <button class="btn ghost" onclick="exportCSV()">⇩ Export CSV</button><button class="btn ghost" onclick="window.print()">⎙ Print</button></div>
+      <div class="grid three">
+        <div class="card"><h3>SLA by site</h3><div id="slaSite"></div></div>
+        <div class="card"><h3>🏆 Top 10 staff</h3><div id="top10"></div></div>
+        <div class="card"><h3>Needs coaching</h3><div id="low10"></div></div>
+      </div>
+      <div class="grid two" style="margin-top:14px">
+        <div class="card"><h3>Inspection queue (done, not yet verified)</h3><div class="scroll" style="max-height:380px"><table class="tbl" id="inspTbl"></table></div></div>
+        <div class="card"><h3>Issues reported by staff</h3><div id="issues"></div></div>
+      </div>
+    </section>
+
+    <!-- MOBILE -->
+    <section id="v-mobile" class="hide">
+      <div class="top hide-m"><div><h1>Staff Mobile App</h1><div class="sub">What each cleaner sees on their phone</div></div></div>
+      <div class="phonewrap">
+        <div class="phone"><div class="screen" id="screen"></div></div>
+        <div class="card hide-m" style="max-width:420px">
+          <h3>Try it as a cleaner</h3>
+          <label class="note">Log in as</label>
+          <select id="asStaff" style="margin:6px 0 12px"></select>
+          <div class="note">
+            <b>How the control works</b><br>
+            1. Cleaner opens a job and <b>scans the zone QR</b> on the wall — the job can't start anywhere else.<br>
+            2. Takes a <b>BEFORE photo</b>, works through the <b>checklist</b>, takes an <b>AFTER photo</b>.<br>
+            3. Times, photos and location are stamped and sent to the Control Room instantly.<br>
+            4. Supervisor inspects and <b>rates 1–5★</b> or sends it back for <b>rework</b>.<br>
+            5. Cleaner can <b>report an issue</b> (spill, broken item, out of supplies) — it becomes an alert and an urgent job.<br><br>
+            Every change here shows up in the Control Room and Tasks views. Data is saved in this browser.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="mobnav">
+  <button class="active" data-v="dash"><b>◧</b>Control</button>
+  <button data-v="tasks"><b>☑</b>Tasks</button>
+  <button data-v="staff"><b>☺</b>Staff</button>
+  <button data-v="quality"><b>★</b>Quality</button>
+  <button data-v="mobile"><b>▯</b>App</button>
+</nav>
+
+<div class="scrim" id="scrim" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="camInput" accept="image/*" capture="environment" class="hide">
+
+<script>
+/* ============ DATA ============ */
+const KEY='hpm-cleanops-v1';
+const SITES=[
+  {id:'HQ',name:'Head Office',zones:['Lobby','Lift Hall','Toilet M1','Toilet F1','Meeting Rm','Pantry','Corridor 2F','Exec Floor']},
+  {id:'TA',name:'Tower A',zones:['Lobby','Stairs','Toilet M','Toilet F','Gym','Corridor','Bin Room','Rooftop']},
+  {id:'TB',name:'Tower B',zones:['Lobby','Stairs','Toilet M','Toilet F','Corridor','Laundry','Bin Room','Podium']},
+  {id:'CN',name:'Canteen',zones:['Dining Hall','Kitchen','Wash Area','Toilet M','Toilet F','Store','Outdoor Seat','Grease Trap']},
+  {id:'CL',name:'Clinic',zones:['Reception','Waiting','Exam Rm 1','Exam Rm 2','Toilet','Pharmacy','Corridor','Clinical Waste']},
+  {id:'WH',name:'Warehouse',zones:['Loading Bay','Aisle A','Aisle B','Office','Toilet','Locker Rm','Yard','Bin Area']},
+  {id:'GH',name:'Guest House',zones:['Reception','Room 101-105','Room 201-205','Toilet','Laundry','Garden','Corridor','Kitchenette']},
+  {id:'CP',name:'Car Park',zones:['Level B1','Level B2','Ramp','Entrance','Guard Post','Drainage','Stairs','Bin Point']},
+];
+const TYPES={
+  'Routine clean':['Sweep & mop floor','Wipe surfaces & handles','Empty bins & replace liners','Dust fixtures'],
+  'Toilet check':['Clean WC & urinals','Refill soap, tissue, towels','Mop & dry floor','Check odour / fresheners','Sign check sheet'],
+  'Deep clean':['Move furniture & clean under','Scrub floor / machine','Clean glass & walls','Disinfect high-touch points','Restore & inspect'],
+  'Waste collection':['Collect all bins','Segregate recyclables','Transport to bin centre','Wash bins'],
+  'Spill / urgent':['Cordon area & wet sign','Clean spill','Disinfect & dry','Remove sign & report'],
+};
+const FIRST=['Somchai','Anong','Bounmy','Khamla','Souk','Noy','Phet','Vanh','Daeng','Malee','Kham','Lamphone','Somsak','Chan','Mai','Nok','Tong','Dao','Keo','Sone','Pim','Bee','Joy','Lan','Thip','Viengkham','Seng','Ou','Mon','Kanya'];
+const LAST=['Phommachanh','Sisouk','Keomany','Vongsa','Inthavong','Chanthala','Sayavong','Bounpheng','Xaysana','Luangrath','Siharath','Phanthavong','Keodara','Souvanna','Manivong'];
+const STATUS_LABEL={pending:'Pending',progress:'In progress',done:'Done',verified:'Verified',rework:'Rework',overdue:'Overdue'};
+
+let S, simOn=true, view='dash', mob={staff:null,tab:'jobs',open:null,modal:null};
+let rnd=mulberry(42);
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const now=()=>Date.now();
+const fmt=t=>t?new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'—';
+const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2);
+
+function seed(){
+  rnd=mulberry(Math.floor(Math.random()*1e9));
+  const staff=[], teams=[];
+  // 6 supervisors, 16 team leaders, 178 cleaners = 200
+  for(let i=0;i<16;i++) teams.push({id:'T'+String(i+1).padStart(2,'0'),site:SITES[i%8].id,name:SITES[i%8].name+(i<8?' – Day':' – Swing')});
+  let id=1;
+  const mk=(role,team)=>{const n=pick(FIRST)+' '+pick(LAST);const s={id:'HPM'+String(id++).padStart(3,'0'),name:n,role,team:team?team.id:null,site:team?team.site:pick(SITES).id,clockIn:null,status:'off',lastSeen:null};staff.push(s);return s};
+  for(let i=0;i<6;i++) mk('Supervisor',null);
+  teams.forEach(t=>mk('Team Leader',t));
+  for(let i=0;i<178;i++) mk('Cleaner',teams[i%16]);
+  // attendance: ~90% clocked in
+  const t0=now();
+  staff.forEach(s=>{ if(rnd()<0.91){s.clockIn=t0-(3+rnd()*4)*3600e3; s.status=rnd()<0.08?'break':'idle'; s.lastSeen=t0-rnd()*600e3;} });
+  // tasks
+  const tasks=[]; let tid=1;
+  const cleaners=staff.filter(s=>s.role==='Cleaner');
+  SITES.forEach(site=>site.zones.forEach((z,zi)=>{
+    const slots = z.startsWith('Toilet')? [ -5,-3,-1,1,3 ] : [ -4,-1.5,1.5 ];
+    slots.forEach(h=>{
+      const type = z.startsWith('Toilet')?'Toilet check': /Bin|Waste|Trap/.test(z)?'Waste collection': rnd()<.12?'Deep clean':'Routine clean';
+      const pool=cleaners.filter(c=>c.site===site.id);
+      const a=pick(pool);
+      const due=t0+h*3600e3+(rnd()-.5)*1800e3;
+      const dur=(type==='Deep clean'?90:type==='Toilet check'?20:40)*60e3;
+      const t={id:'J'+String(tid++).padStart(4,'0'),site:site.id,zone:z,qr:site.id+'-'+String(zi+1).padStart(2,'0'),type,pri:type==='Deep clean'?'High':'Normal',
+        assignee:a.id,due,dur,status:'pending',checklist:TYPES[type].map(x=>({t:x,ok:false})),start:null,end:null,photos:[],rating:null,log:[{t:due-6*3600e3,m:'Scheduled & assigned to '+a.name}],note:''};
+      if(due<t0-dur){ // past
+        const r=rnd();
+        if(r<.91){ t.start=due-dur+(rnd()-.3)*900e3; t.end=t.start+dur*(.7+rnd()*.6); t.checklist.forEach(c=>c.ok=true); t.photos=['before','after'];
+          t.status=rnd()<.55?'verified':'done'; if(t.status==='verified'){t.rating=rnd()<.15?3:rnd()<.5?4:5;}
+          if(rnd()<.04){t.status='rework';t.rating=2;}
+          t.log.push({t:t.start,m:'QR scanned · started'},{t:t.end,m:'Completed with photos'});
+          if(t.status==='verified')t.log.push({t:t.end+1200e3,m:'Verified '+t.rating+'★ by supervisor'});
+        }
+      } else if(due<t0+dur && rnd()<.6){ t.start=t0-rnd()*dur*.8; t.status='progress'; t.checklist.forEach((c,i)=>c.ok=i<t.checklist.length/2); t.photos=['before']; t.log.push({t:t.start,m:'QR scanned · started'}); a.status='working'; }
+      tasks.push(t);
+    });
+  }));
+  const issues=[{id:1,t:t0-50*60e3,site:'CN',zone:'Kitchen',kind:'Out of supplies',msg:'Degreaser finished',by:cleaners[3].id,open:true},
+                {id:2,t:t0-20*60e3,site:'TA',zone:'Toilet F',kind:'Broken / damaged',msg:'Hand dryer not working',by:cleaners[9].id,open:true}];
+  S={staff,teams,tasks,issues,feed:[],tid,created:t0};
+  feed('System','Demo data generated: 200 staff, '+tasks.length+' jobs across 8 sites');
+  save();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){/* photos may exceed quota */ S.tasks.forEach(t=>t.photos=t.photos.map(p=>p.length>20?'after':p));localStorage.setItem(KEY,JSON.stringify(S))}}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S||!S.staff||S.staff.length!==200)seed();}
+const st=id=>S.staff.find(s=>s.id===id);
+const site=id=>SITES.find(s=>s.id===id);
+function feed(who,m){S.feed.unshift({t:now(),who,m});S.feed=S.feed.slice(0,80)}
+function eff(t){ // effective status
+  if((t.status==='pending'&&now()>t.due+15*60e3)||(t.status==='progress'&&now()>t.start+t.dur*1.6)) return 'overdue';
+  return t.status;
+}
+const isDone=s=>s==='done'||s==='verified';
+
+/* ============ SIMULATION ============ */
+function tick(){
+  if(!simOn) return;
+  const n=now();
+  // start some pending jobs that are due soon
+  const due=S.tasks.filter(t=>t.status==='pending'&&t.due<n+20*60e3&&t.assignee!==mob.staff);
+  for(let i=0;i<2&&due.length;i++){const t=due.splice(Math.floor(Math.random()*due.length),1)[0]; if(Math.random()<.7){startTask(t,true)}}
+  // progress / finish in-progress jobs
+  S.tasks.filter(t=>t.status==='progress'&&t.assignee!==mob.staff).forEach(t=>{
+    const next=t.checklist.find(c=>!c.ok); if(next&&Math.random()<.35) next.ok=true;
+    if(!next&&Math.random()<.5) finishTask(t,true);
+  });
+  // supervisor verifies occasionally
+  const dn=S.tasks.filter(t=>t.status==='done'); if(dn.length&&Math.random()<.4){const t=pick(dn); verify(t,Math.random()<.1?2:Math.random()<.3?4:5,true)}
+  // random new issue
+  if(Math.random()<.04) reportIssue({site:pick(SITES).id,kind:pick(['Spill','Broken / damaged','Out of supplies','Complaint']),msg:pick(['Coffee spilled near lift','Tenant complaint: smell in toilet','Tissue dispenser empty','Water leak on floor','Broken glass']),by:pick(S.staff).id},true);
+  save(); render();
+}
+function startTask(t,sim){t.status='progress';t.start=now();if(!t.photos.includes('before')&&sim)t.photos.push('before');t.log.push({t:now(),m:'QR '+t.qr+' scanned · started'});const s=st(t.assignee);s.status='working';s.lastSeen=now();feed(s.name,'started '+t.type+' · '+site(t.site).name+' / '+t.zone)}
+function finishTask(t,sim){t.status='done';t.end=now();t.checklist.forEach(c=>c.ok=true);if(sim&&!t.photos.some(p=>p==='after'||p.startsWith?.('data:')&&t.photos.length>1))t.photos.push('after');t.log.push({t:now(),m:'Completed with photo proof'});const s=st(t.assignee);s.status='idle';s.lastSeen=now();feed(s.name,'completed '+t.zone+' ('+site(t.site).name+') in '+Math.round((t.end-t.start)/60e3)+' min')}
+function verify(t,r,sim){t.rating=r;if(r<=2){t.status='rework';t.log.push({t:now(),m:'Rejected ('+r+'★) – rework required'});feed('Supervisor','sent '+t.zone+' ('+site(t.site).name+') back for rework')}else{t.status='verified';t.log.push({t:now(),m:'Verified '+r+'★'});feed('Supervisor','verified '+t.zone+' ('+site(t.site).name+') '+'★'.repeat(r))}}
+function reportIssue(o,sim){
+  const id=(S.issues.at(-1)?.id||0)+1; const z=o.zone||pick(site(o.site).zones);
+  S.issues.push({id,t:now(),site:o.site,zone:z,kind:o.kind,msg:o.msg,by:o.by,open:true,photo:o.photo||null});
+  feed(st(o.by).name,'reported '+o.kind+': '+o.msg+' @ '+site(o.site).name);
+  if(o.kind==='Spill'||o.kind==='Complaint') createTask({site:o.site,zone:z,type:'Spill / urgent',pri:'Urgent',note:o.msg});
+}
+function bestAssignee(siteId){ // least-loaded, clocked-in cleaner at site
+  const c=S.staff.filter(s=>s.role==='Cleaner'&&s.site===siteId&&s.clockIn&&s.status!=='break');
+  const load=id=>S.tasks.filter(t=>t.assignee===id&&(t.status==='pending'||t.status==='progress')&&t.due<now()+2*3600e3).length+(st(id).status==='working'?1:0);
+  return c.sort((a,b)=>load(a.id)-load(b.id))[0]||S.staff.find(s=>s.site===siteId);
+}
+function createTask(o){
+  const sz=site(o.site); const zi=Math.max(0,sz.zones.indexOf(o.zone));
+  const a=o.assignee?st(o.assignee):bestAssignee(o.site);
+  const t={id:'J'+String(S.tid++).padStart(4,'0'),site:o.site,zone:o.zone,qr:o.site+'-'+String(zi+1).padStart(2,'0'),type:o.type,pri:o.pri||'Normal',assignee:a.id,due:o.due||now()+15*60e3,dur:(o.type==='Deep clean'?90:30)*60e3,status:'pending',checklist:TYPES[o.type].map(x=>({t:x,ok:false})),start:null,end:null,photos:[],rating:null,log:[{t:now(),m:'Created & auto-assigned to '+a.name+' (least workload on site)'}],note:o.note||''};
+  S.tasks.push(t); feed('Dispatch',(t.pri==='Urgent'?'🚨 URGENT ':'')+t.type+' at '+sz.name+' / '+t.zone+' → '+a.name); return t;
+}
+
+/* ============ METRICS ============ */
+function metrics(list=S.tasks){
+  const n=now(); const dueSoFar=list.filter(t=>t.due<=n);
+  const e=list.map(eff);
+  const done=e.filter(isDone).length, over=e.filter(x=>x==='overdue').length, prog=e.filter(x=>x==='progress').length;
+  const onTime=dueSoFar.filter(t=>isDone(t.status)&&t.end<=t.due+15*60e3).length;
+  const sla=dueSoFar.length?Math.round(onTime/dueSoFar.length*100):100;
+  const rated=list.filter(t=>t.rating); const qa=rated.length?(rated.reduce((a,t)=>a+t.rating,0)/rated.length):0;
+  return {total:list.length,done,over,prog,sla,qa,rated:rated.length,pct:Math.round(done/list.length*100)||0};
+}
+function staffStats(id){const ts=S.tasks.filter(t=>t.assignee===id);const m=metrics(ts.length?ts:[]);return {...m,count:ts.length,late:ts.filter(t=>eff(t)==='overdue'||(t.end&&t.end>t.due+15*60e3)).length}}
+
+/* ============ RENDER ============ */
+const $=id=>document.getElementById(id);
+function tag(s){return `<span class="tag s-${s}">${STATUS_LABEL[s]}</span>`}
+function render(){
+  const m=metrics();
+  $('pillOver').textContent=m.over;
+  if(view==='dash')renderDash(m);
+  if(view==='tasks')renderTasks();
+  if(view==='staff')renderStaff();
+  if(view==='quality')renderQuality();
+  if(view==='mobile')renderPhone();
+  if(drawerTask)openTask(drawerTask,true);
+}
+function renderDash(m){
+  const on=S.staff.filter(s=>s.clockIn).length, working=S.staff.filter(s=>s.status==='working').length;
+  $('dashSub').textContent=new Date().toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'})+' · 8 sites · 16 teams';
+  $('kpis').innerHTML=[
+    ['Staff on duty',on+'/200',(200-on)+' not clocked in',on<185?'bad':''],
+    ['Cleaning now',working,'staff on an active job',''],
+    ['Jobs done',m.done+'/'+m.total,m.pct+'% of today',''],
+    ['Overdue',m.over,'need action now',m.over?'bad':'good'],
+    ['On-time SLA',m.sla+'%','target 95%',m.sla>=95?'good':'bad'],
+    ['Quality score',m.qa.toFixed(2)+'★',m.rated+' inspections',m.qa>=4?'good':''],
+  ].map(k=>`<div class="card kpi ${k[3]}"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`).join('');
+  // sites
+  $('sites').innerHTML=SITES.map(s=>{
+    const ts=S.tasks.filter(t=>t.site===s.id), mm=metrics(ts);
+    const cells=s.zones.map(z=>{
+      const zt=ts.filter(t=>t.zone===z).sort((a,b)=>a.due-b.due);
+      const pri=['overdue','rework','progress'].find(p=>zt.some(t=>eff(t)===p));
+      let cur=pri||(zt.filter(t=>t.due<=now()+3600e3).map(eff).pop()||'pending');
+      const tt=zt.find(t=>eff(t)===cur)||zt[0];
+      return `<div class="z s-${cur}" title="${z} – ${STATUS_LABEL[cur]}" onclick="openTask('${tt.id}')">${z.slice(0,7)}</div>`}).join('');
+    return `<div class="site"><div class="n">${s.name}<span>${mm.pct}% · SLA ${mm.sla}%</span></div><div class="bar" style="margin-top:6px"><i style="width:${mm.pct}%"></i></div><div class="zones">${cells}</div></div>`}).join('');
+  // alerts
+  const al=[];
+  S.tasks.filter(t=>eff(t)==='overdue').sort((a,b)=>a.due-b.due).slice(0,8).forEach(t=>al.push(`<div class="alert"><div><b>Overdue:</b> ${t.type} · ${site(t.site).name} / ${t.zone}<br><span class="muted">${st(t.assignee).name} · due ${fmt(t.due)}</span></div><div class="x"><button class="btn sm red" onclick="reassign('${t.id}')">Reassign</button><button class="btn sm ghost" onclick="openTask('${t.id}')">View</button></div></div>`));
+  S.issues.filter(i=>i.open).slice(-5).reverse().forEach(i=>al.push(`<div class="alert warn"><div><b>${i.kind}:</b> ${i.msg}<br><span class="muted">${site(i.site).name} / ${i.zone} · ${st(i.by).name} · ${fmt(i.t)}</span></div><div class="x"><button class="btn sm green" onclick="closeIssue(${i.id})">Resolve</button></div></div>`));
+  const rw=S.tasks.filter(t=>t.status==='rework').length; if(rw) al.push(`<div class="alert info"><div><b>${rw} job(s) in rework</b> after failed inspection</div><div class="x"><button class="btn sm ghost" onclick="go('tasks','rework')">Open</button></div></div>`);
+  const absent=S.staff.filter(s=>!s.clockIn&&s.role==='Cleaner').length; if(absent) al.push(`<div class="alert info"><div><b>${absent} cleaners not clocked in.</b> Their pending jobs are at risk.</div><div class="x"><button class="btn sm ghost" onclick="go('staff','off')">See</button></div></div>`);
+  $('alerts').innerHTML=al.join('')||'<div class="note">All clear 🎉</div>';
+  // hour chart
+  const hrs={}; S.tasks.filter(t=>t.end).forEach(t=>{const h=new Date(t.end).getHours();hrs[h]=(hrs[h]||0)+1});
+  const H=new Date().getHours(), keys=[]; for(let h=H-9;h<=H;h++)keys.push((h+24)%24);
+  const mx=Math.max(1,...keys.map(k=>hrs[k]||0)), W=$('hourChart').clientWidth||300, bw=W/keys.length;
+  $('hourChart').innerHTML=keys.map((k,i)=>{const v=hrs[k]||0,h=v/mx*110;return `<rect x="${i*bw+4}" y="${125-h}" width="${bw-8}" height="${h}" rx="2" fill="${i===keys.length-1?'#C9A227':'#1F3864'}"/><text x="${i*bw+bw/2}" y="${120-h}" text-anchor="middle" font-size="10" fill="#7A7365">${v||''}</text><text x="${i*bw+bw/2}" y="143" text-anchor="middle" font-size="10" fill="#7A7365">${String(k).padStart(2,'0')}</text>`}).join('');
+  // teams
+  $('teamTbl').innerHTML='<tr><th>Team</th><th>Leader</th><th>On duty</th><th>Progress</th><th>Overdue</th><th>SLA</th><th>QA</th></tr>'+S.teams.map(t=>{
+    const mem=S.staff.filter(s=>s.team===t.id), ids=new Set(mem.filter(s=>s.role==='Cleaner').map(s=>s.id));
+    const ts=S.tasks.filter(x=>ids.has(x.assignee)), mm=metrics(ts), ld=mem.find(s=>s.role==='Team Leader');
+    return `<tr class="click" onclick="go('tasks','', '${t.id}')"><td><b>${t.id}</b> ${t.name}</td><td>${ld?ld.name:'—'}</td><td>${mem.filter(s=>s.clockIn).length}/${mem.length}</td><td style="min-width:100px"><div class="bar"><i style="width:${mm.pct}%"></i></div><span class="muted" style="font-size:11px">${mm.done}/${mm.total}</span></td><td>${mm.over?`<span class="tag s-overdue">${mm.over}</span>`:'0'}</td><td>${mm.sla}%</td><td>${mm.qa?mm.qa.toFixed(1)+'★':'—'}</td></tr>`}).join('');
+  $('feed').innerHTML=S.feed.slice(0,40).map(f=>`<div class="fi"><span class="t">${fmt(f.t)}</span><span><b>${f.who}</b> ${f.m}</span></div>`).join('');
+}
+function fillSelects(){
+  $('fsite').innerHTML='<option value="">All sites</option>'+SITES.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  const tOpt='<option value="">All teams</option>'+S.teams.map(t=>`<option value="${t.id}">${t.id} ${t.name}</option>`).join('');
+  $('fteam').innerHTML=tOpt;$('steam').innerHTML=tOpt;
+  $('asStaff').innerHTML=S.staff.filter(s=>s.role==='Cleaner').map(s=>`<option value="${s.id}">${s.id} · ${s.name} (${site(s.site).name})</option>`).join('');
+}
+function renderTasks(){
+  const q=$('fq').value.toLowerCase(),fs=$('fs').value,fsi=$('fsite').value,ft=$('fteam').value,fp=$('fpri').value;
+  const order={overdue:0,rework:1,progress:2,pending:3,done:4,verified:5};
+  let L=S.tasks.filter(t=>{const e=eff(t),s=st(t.assignee);
+    return (!fs||e===fs)&&(!fsi||t.site===fsi)&&(!ft||s.team===ft)&&(!fp||t.pri===fp)&&(!q||(t.zone+' '+s.name+' '+t.type+' '+t.id+' '+site(t.site).name).toLowerCase().includes(q))});
+  L.sort((a,b)=>(order[eff(a)]-order[eff(b)])||(a.due-b.due));
+  $('taskCount').textContent=L.length+' jobs shown';
+  $('taskTbl').innerHTML='<tr><th>Job</th><th>Site / Zone</th><th>Type</th><th>Assigned</th><th>Due</th><th>Status</th><th>Proof</th><th>QA</th></tr>'+L.slice(0,300).map(t=>{const s=st(t.assignee);
+    return `<tr class="click" onclick="openTask('${t.id}')"><td><b>${t.id}</b>${t.pri!=='Normal'?` <span class="tag ${t.pri==='Urgent'?'s-overdue':'s-rework'}">${t.pri}</span>`:''}</td><td>${site(t.site).name}<br><span class="muted">${t.zone}</span></td><td>${t.type}</td><td><div class="row"><span class="av">${ini(s.name)}</span>${s.name}</div></td><td>${fmt(t.due)}</td><td>${tag(eff(t))}</td><td>${t.photos.length?'📷×'+t.photos.length:'—'} ${t.checklist.filter(c=>c.ok).length}/${t.checklist.length}</td><td class="stars">${t.rating?'★'.repeat(t.rating):''}</td></tr>`}).join('');
+}
+function staffState(s){return s.status==='working'?'<span class="tag s-progress">On task</span>':s.status==='idle'?'<span class="tag s-done">On duty</span>':s.status==='break'?'<span class="tag s-rework">Break</span>':'<span class="tag lite">Not in</span>'}
+function renderStaff(){
+  const q=$('sq').value.toLowerCase(),fs=$('sst').value,ft=$('steam').value,so=$('ssort').value;
+  const on=S.staff.filter(s=>s.clockIn).length;
+  $('staffKpis').innerHTML=[['Clocked in',on],['On a job',S.staff.filter(s=>s.status==='working').length],['Idle on duty',S.staff.filter(s=>s.status==='idle').length],['On break',S.staff.filter(s=>s.status==='break').length],['Not in',200-on]].map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div></div>`).join('');
+  let L=S.staff.map(s=>({s,m:staffStats(s.id)})).filter(({s})=>(!fs||s.status===fs)&&(!ft||s.team===ft)&&(!q||(s.name+s.id).toLowerCase().includes(q)));
+  L.sort((a,b)=>so==='name'?a.s.name.localeCompare(b.s.name):so==='qa'?b.m.qa-a.m.qa:so==='late'?b.m.late-a.m.late:b.m.done-a.m.done);
+  $('staffTbl').innerHTML='<tr><th>Staff</th><th>Role</th><th>Team / Site</th><th>Status</th><th>Clock-in</th><th>Jobs</th><th>Late</th><th>QA</th><th></th></tr>'+L.map(({s,m})=>`<tr><td><div class="row"><span class="av">${ini(s.name)}</span><div><b>${s.name}</b><br><span class="muted">${s.id}</span></div></div></td><td>${s.role}</td><td>${s.team||'—'}<br><span class="muted">${site(s.site).name}</span></td><td>${staffState(s)}</td><td>${fmt(s.clockIn)}</td><td>${m.count?m.done+'/'+m.count:'—'}</td><td>${m.late?`<b style="color:var(--rust)">${m.late}</b>`:'0'}</td><td>${m.qa?m.qa.toFixed(1)+'★':'—'}</td><td>${s.role==='Cleaner'?`<button class="btn sm ghost" onclick="loginAs('${s.id}')">App ▸</button>`:''}</td></tr>`).join('');
+}
+function renderQuality(){
+  $('slaSite').innerHTML=SITES.map(s=>{const m=metrics(S.tasks.filter(t=>t.site===s.id));return `<div style="margin-bottom:10px"><div class="row" style="justify-content:space-between;font-size:13.5px"><b>${s.name}</b><span>${m.sla}% · ${m.qa?m.qa.toFixed(1)+'★':'—'}</span></div><div class="bar"><i style="width:${m.sla}%;background:${m.sla>=95?'var(--moss)':m.sla>=85?'var(--amber)':'var(--rust)'}"></i></div></div>`}).join('');
+  const c=S.staff.filter(s=>s.role==='Cleaner').map(s=>({s,m:staffStats(s.id)})).filter(x=>x.m.rated);
+  const score=x=>x.m.qa*20+x.m.sla*.5-x.m.late*5;
+  c.sort((a,b)=>score(b)-score(a));
+  const li=(x,i)=>`<div class="fi"><span class="t">#${i+1}</span><span style="flex:1"><b>${x.s.name}</b> <span class="muted">${site(x.s.site).name}</span></span><span class="stars">${x.m.qa.toFixed(1)}★</span><span class="muted">&nbsp;${x.m.done} jobs</span></div>`;
+  $('top10').innerHTML=c.slice(0,10).map(li).join('');
+  $('low10').innerHTML=c.slice(-8).reverse().map((x,i)=>li(x,c.length-1-i).replace('<span class="muted">&nbsp;',`<span class="muted">&nbsp;${x.m.late} late · `)).join('');
+  const dn=S.tasks.filter(t=>t.status==='done').sort((a,b)=>a.end-b.end);
+  $('inspTbl').innerHTML='<tr><th>Job</th><th>Zone</th><th>Cleaner</th><th>Finished</th><th>Rate</th></tr>'+(dn.map(t=>`<tr><td class="click" onclick="openTask('${t.id}')"><b>${t.id}</b></td><td>${site(t.site).name} / ${t.zone}</td><td>${st(t.assignee).name}</td><td>${fmt(t.end)}</td><td style="white-space:nowrap">${[5,4,3,2].map(r=>`<button class="btn sm ${r<=2?'red':r===5?'green':'ghost'}" onclick="verify(S.tasks.find(x=>x.id==='${t.id}'),${r});save();render()">${r}★</button>`).join(' ')}</td></tr>`).join('')||'<tr><td colspan=5 class="note">Nothing waiting.</td></tr>');
+  $('issues').innerHTML=S.issues.slice().reverse().map(i=>`<div class="alert ${i.open?'warn':'info'}"><div><b>${i.kind}</b> · ${i.msg}<br><span class="muted">${site(i.site).name} / ${i.zone} · ${st(i.by).name} · ${fmt(i.t)}</span>${i.photo?`<div class="ph" style="margin-top:6px;background-image:url(${i.photo})"></div>`:''}</div><div class="x">${i.open?`<button class="btn sm green" onclick="closeIssue(${i.id})">Resolve</button>`:'✓ closed'}</div></div>`).join('');
+}
+
+/* ============ DRAWER ============ */
+let drawerTask=null;
+function openTask(id,refresh){
+  const t=S.tasks.find(x=>x.id===id); if(!t)return; drawerTask=id; const s=st(t.assignee), e=eff(t);
+  const cleaners=S.staff.filter(x=>x.role==='Cleaner'&&x.site===t.site);
+  $('drawer').innerHTML=`<header><div class="row" style="justify-content:space-between"><div><div style="font-size:12px;color:#B9C2D6">${t.id} · QR ${t.qr}</div><h2>${t.type} — ${t.zone}</h2><div style="font-size:13px;color:#DDE3EF">${site(t.site).name} · due ${fmt(t.due)} · ${t.pri}</div></div><button class="btn sm gold" onclick="closeDrawer()">✕</button></div></header>
+  <div class="body">
+    <div class="row">${tag(e)}${t.rating?`<span class="stars">${'★'.repeat(t.rating)}</span>`:''}<span class="muted" style="margin-left:auto">${t.start?'Started '+fmt(t.start):''} ${t.end?'· Done '+fmt(t.end)+' ('+Math.round((t.end-t.start)/60e3)+' min)':''}</span></div>
+    ${t.note?`<div class="alert warn"><div>${t.note}</div></div>`:''}
+    <div class="card"><h3>Assigned to</h3><div class="row"><span class="av">${ini(s.name)}</span><div><b>${s.name}</b><br><span class="muted">${s.id} · ${s.team||''} · ${staffState(s)}</span></div></div>
+      ${isDone(t.status)?'':`<div class="row" style="margin-top:10px"><select id="reSel">${cleaners.map(c=>`<option value="${c.id}" ${c.id===s.id?'selected':''}>${c.name} — ${c.status}</option>`).join('')}</select><button class="btn sm" onclick="doReassign('${t.id}')">Reassign</button></div>`}</div>
+    <div class="card"><h3>Checklist ${t.checklist.filter(c=>c.ok).length}/${t.checklist.length}</h3>${t.checklist.map(c=>`<div class="ck">${c.ok?'✅':'⬜'} ${c.t}</div>`).join('')}</div>
+    <div class="card"><h3>Photo proof</h3><div class="photos">${t.photos.length?t.photos.map((p,i)=>`<div class="ph" style="${p.startsWith('data:')?`background-image:url(${p})`:`background:linear-gradient(135deg,${i?'#5E8C74,#2F6F4E':'#9B8E78,#6E6352'})`}"><span>${i?'AFTER':'BEFORE'} · ${fmt(i?t.end:t.start)}</span></div>`).join(''):'<span class="note">No photos yet</span>'}</div></div>
+    ${t.status==='done'||t.status==='verified'||t.status==='rework'?`<div class="card"><h3>Supervisor inspection</h3><div class="rate">${[1,2,3,4,5].map(r=>`<button class="${t.rating>=r?'on':''}" onclick="verify(S.tasks.find(x=>x.id==='${t.id}'),${r});save();render()">★</button>`).join('')}</div><div class="note">1–2★ sends the job back for rework automatically.</div></div>`:''}
+    <div class="card"><h3>Audit trail</h3><div class="tl">${t.log.slice().reverse().map(l=>`<div><b>${fmt(l.t)}</b> ${l.m}</div>`).join('')}</div></div>
+  </div>`;
+  if(!refresh){$('drawer').classList.add('on');$('scrim').classList.add('on')}
+}
+function closeDrawer(){drawerTask=null;$('drawer').classList.remove('on');$('scrim').classList.remove('on')}
+function doReassign(id){const t=S.tasks.find(x=>x.id===id),n=$('reSel').value;if(n===t.assignee)return;const o=st(t.assignee);t.assignee=n;if(t.status==='progress'){t.status='pending';t.start=null}t.due=Math.max(t.due,now()+10*60e3);t.log.push({t:now(),m:'Reassigned from '+o.name+' to '+st(n).name});feed('Supervisor','reassigned '+t.id+' to '+st(n).name);save();render();toast('Reassigned to '+st(n).name)}
+function reassign(id){const t=S.tasks.find(x=>x.id===id),o=st(t.assignee),b=bestAssignee(t.site);if(b.id===o.id){openTask(id);return}t.assignee=b.id;t.status='pending';t.start=null;t.due=now()+15*60e3;t.log.push({t:now(),m:'Auto-reassigned from '+o.name+' to '+b.name});feed('Supervisor','reassigned overdue '+t.zone+' to '+b.name);save();render();toast('Reassigned to '+b.name+' (lowest workload)')}
+function closeIssue(id){const i=S.issues.find(x=>x.id===id);i.open=false;feed('Supervisor','resolved issue: '+i.msg);save();render()}
+
+function openNewTask(){
+  drawerTask=null;
+  $('drawer').innerHTML=`<header><div class="row" style="justify-content:space-between"><h2>New / urgent job</h2><button class="btn sm gold" onclick="closeDrawer()">✕</button></div></header>
+  <div class="body"><div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <label>Site<select id="nSite" onchange="nz()">${SITES.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></label>
+    <label>Zone<select id="nZone"></select></label>
+    <label>Job type<select id="nType">${Object.keys(TYPES).map(k=>`<option>${k}</option>`).join('')}</select></label>
+    <label>Priority<select id="nPri"><option>Urgent</option><option>High</option><option>Normal</option></select></label>
+    <label>Due in<select id="nDue"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="180">3 hours</option></select></label>
+    <label>Instructions<textarea id="nNote" rows="2" placeholder="e.g. VIP visit at 3pm, focus on glass"></textarea></label>
+    <div class="note">The system auto-assigns the clocked-in cleaner at that site with the lightest workload. You can reassign afterwards.</div>
+    <button class="btn gold big" onclick="submitNew()">Create & dispatch</button></div></div>`;
+  nz();$('drawer').classList.add('on');$('scrim').classList.add('on');
+}
+function nz(){$('nZone').innerHTML=site($('nSite').value).zones.map(z=>`<option>${z}</option>`).join('')}
+function submitNew(){const t=createTask({site:$('nSite').value,zone:$('nZone').value,type:$('nType').value,pri:$('nPri').value,due:now()+$('nDue').value*60e3,note:$('nNote').value});save();openTask(t.id,true);render();toast('Dispatched to '+st(t.assignee).name)}
+
+/* ============ MOBILE APP ============ */
+function loginAs(id){mob.staff=id;mob.open=null;mob.tab='jobs';$('asStaff').value=id;go('mobile')}
+function renderPhone(){
+  if(!mob.staff){mob.staff=$('asStaff').value}
+  const s=st(mob.staff); const my=S.tasks.filter(t=>t.assignee===s.id).sort((a,b)=>(isDone(a.status)-isDone(b.status))||a.due-b.due);
+  const m=staffStats(s.id);
+  let body='';
+  if(mob.open){
+    const t=S.tasks.find(x=>x.id===mob.open), e=eff(t);
+    body=`<button class="btn sm ghost" onclick="mob.open=null;renderPhone()">‹ Back</button>
+    <div class="mt ${e}" style="margin-top:10px"><div class="h"><span>${t.zone}</span>${tag(e)}</div><div class="m">${site(t.site).name} · ${t.type} · due ${fmt(t.due)} · QR ${t.qr}</div>${t.note?`<div class="m" style="color:var(--rust)">⚑ ${t.note}</div>`:''}</div>
+    ${t.status==='pending'||t.status==='rework'?`<button class="btn gold big" onclick="mob.modal='scan';renderPhone()">⌗ Scan zone QR to start</button><div class="note" style="text-align:center;margin-top:6px">You must be at ${t.zone} to start</div>`:''}
+    ${t.status==='progress'?`
+      <div class="card" style="padding:12px"><h3>Checklist</h3>${t.checklist.map((c,i)=>`<label class="ck"><input type="checkbox" ${c.ok?'checked':''} onchange="ckT('${t.id}',${i},this.checked)"> ${c.t}</label>`).join('')}</div>
+      <div class="card" style="padding:12px;margin-top:10px"><h3>Photos</h3><div class="photos">${t.photos.map((p,i)=>`<div class="ph" style="width:46%;${p.startsWith('data:')?`background-image:url(${p})`:`background:#9B8E78`}"><span>${i?'AFTER':'BEFORE'}</span></div>`).join('')}</div>
+        <button class="btn ghost big" style="margin-top:8px" onclick="snap('${t.id}')">📷 Take ${t.photos.length?'AFTER':'BEFORE'} photo</button></div>
+      <button class="btn green big" style="margin-top:10px" ${t.checklist.every(c=>c.ok)&&t.photos.length>=2?'':'disabled'} onclick="mobDone('${t.id}')">✓ Complete job</button>
+      <div class="note" style="text-align:center;margin-top:6px">${t.checklist.every(c=>c.ok)?'':'Tick every checklist item. '}${t.photos.length>=2?'':'Before & after photos required.'}</div>`:''}
+    ${isDone(t.status)?`<div class="card" style="text-align:center"><div style="font-size:40px">✅</div><b>Completed ${fmt(t.end)}</b><div class="note">${t.status==='verified'?'Inspected: <span class="stars">'+'★'.repeat(t.rating)+'</span>':'Waiting for supervisor inspection'}</div></div>`:''}`;
+  } else if(mob.tab==='jobs'){
+    const open=my.filter(t=>!isDone(t.status));
+    body=`<div class="row" style="gap:8px;margin-bottom:10px">${[['Today',my.length],['Done',m.done],['Late',m.late],['QA',m.qa?m.qa.toFixed(1)+'★':'—']].map(k=>`<div class="card" style="flex:1;padding:8px;text-align:center"><div class="osw" style="font-size:20px;color:var(--navy)">${k[1]}</div><div style="font-size:11px" class="muted">${k[0]}</div></div>`).join('')}</div>
+    <div class="osw muted" style="font-size:12px;letter-spacing:.08em;margin:6px 0">MY JOBS (${open.length} open)</div>
+    ${my.map(t=>{const e=eff(t);return `<div class="mt ${e}" onclick="mob.open='${t.id}';renderPhone()"><div class="h"><span>${t.zone}</span>${tag(e)}</div><div class="m">${t.type} · ${site(t.site).name} · ${fmt(t.due)}</div></div>`}).join('')||'<div class="note">No jobs assigned.</div>'}`;
+  } else if(mob.tab==='report'){
+    body=`<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>Report an issue</h3>
+      <select id="rKind"><option>Spill</option><option>Broken / damaged</option><option>Out of supplies</option><option>Complaint</option><option>Safety hazard</option></select>
+      <select id="rZone">${site(s.site).zones.map(z=>`<option>${z}</option>`).join('')}</select>
+      <textarea id="rMsg" rows="3" placeholder="What happened?"></textarea>
+      <button class="btn ghost big" onclick="snapIssue()">📷 Add photo ${mob.issuePhoto?'✓':''}</button>
+      <button class="btn red big" onclick="sendIssue()">Send to supervisor</button>
+      <div class="note">Spills & complaints automatically create an urgent job.</div></div>`;
+  } else {
+    body=`<div class="card" style="text-align:center"><span class="av" style="width:64px;height:64px;font-size:22px">${ini(s.name)}</span><h2 style="margin:8px 0 0;color:var(--navy)">${s.name}</h2><div class="muted">${s.id} · ${s.role} · ${s.team}</div><div class="muted">${site(s.site).name}</div>
+      <div style="margin:14px 0">${staffState(s)}</div>
+      ${s.clockIn?`<div class="note">Clocked in ${fmt(s.clockIn)}</div><button class="btn ${s.status==='break'?'green':'ghost'} big" style="margin-top:10px" onclick="toggleBreak()">${s.status==='break'?'End break':'Start break'}</button><button class="btn red big" style="margin-top:8px" onclick="clock(false)">Clock out</button>`:`<button class="btn green big" onclick="clock(true)">Clock in (GPS + selfie)</button>`}</div>`;
+  }
+  let modal='';
+  if(mob.modal==='scan'){const t=S.tasks.find(x=>x.id===mob.open);
+    modal=`<div class="modal"><div class="sheet" style="text-align:center"><b class="osw" style="font-size:17px;color:var(--navy)">Scan QR at ${t.zone}</b><div class="qr"></div><div class="note">Demo: choose which QR the camera sees</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><button class="btn green big" onclick="scan('${t.id}','${t.qr}')">QR ${t.qr} — ${t.zone} (correct)</button><button class="btn ghost big" onclick="scan('${t.id}','WRONG')">QR of another zone</button><button class="btn ghost big" onclick="mob.modal=null;renderPhone()">Cancel</button></div></div></div>`}
+  $('screen').innerHTML=`<div class="ph-head"><div style="font-size:11px;color:#B9C2D6;letter-spacing:.08em">HPM CLEANOPS</div><div class="hi">Hi, ${s.name.split(' ')[0]} 👋</div><div style="font-size:12px;color:#DDE3EF">${site(s.site).name} · ${s.clockIn?'On duty':'Not clocked in'}</div></div>
+    <div class="ph-body">${s.clockIn||mob.tab==='me'?body:`<div class="card" style="text-align:center;margin-top:30px"><b>Please clock in to see your jobs</b><button class="btn green big" style="margin-top:12px" onclick="clock(true)">Clock in</button></div>`}</div>
+    <div class="ph-nav">${[['jobs','☑','Jobs'],['report','⚑','Report'],['me','☺','Me']].map(b=>`<button class="${mob.tab===b[0]&&!mob.open?'on':''}" onclick="mob.tab='${b[0]}';mob.open=null;renderPhone()"><b>${b[1]}</b>${b[2]}</button>`).join('')}</div>${modal}`;
+}
+function scan(id,code){const t=S.tasks.find(x=>x.id===id);mob.modal=null;if(code!==t.qr){toast('❌ Wrong location — this QR is not '+t.zone);feed('System','⚠ '+st(t.assignee).name+' scanned wrong QR for '+t.id)}else{startTask(t);t.photos=[];t.checklist.forEach(c=>c.ok=false);toast('✓ Location verified — job started');}save();render()}
+function ckT(id,i,v){const t=S.tasks.find(x=>x.id===id);t.checklist[i].ok=v;save();renderPhone()}
+function mobDone(id){const t=S.tasks.find(x=>x.id===id);finishTask(t);save();render();toast('Job completed — sent for inspection')}
+function clock(on){const s=st(mob.staff);if(on){s.clockIn=now();s.status='idle';feed(s.name,'clocked in')}else{s.clockIn=null;s.status='off';feed(s.name,'clocked out')}save();render()}
+function toggleBreak(){const s=st(mob.staff);s.status=s.status==='break'?'idle':'break';feed(s.name,s.status==='break'?'started break':'ended break');save();render()}
+let camCb=null;
+$('camInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=320/Math.max(img.width,img.height);c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);camCb(c.toDataURL('image/jpeg',.6))};img.src=URL.createObjectURL(f);e.target.value=''};
+function snap(id){const t=S.tasks.find(x=>x.id===id);camCb=d=>{t.photos.push(d);t.log.push({t:now(),m:(t.photos.length>1?'AFTER':'BEFORE')+' photo uploaded'});save();renderPhone()};$('camInput').click()}
+function snapIssue(){camCb=d=>{mob.issuePhoto=d;renderPhone()};$('camInput').click()}
+function sendIssue(){const s=st(mob.staff),msg=$('rMsg').value.trim()||$('rKind').value;reportIssue({site:s.site,zone:$('rZone').value,kind:$('rKind').value,msg,by:s.id,photo:mob.issuePhoto});mob.issuePhoto=null;save();render();toast('Sent — supervisor alerted')}
+
+/* ============ NAV / MISC ============ */
+function go(v,status,team){
+  view=v;document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
+  ['dash','tasks','staff','quality','mobile'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
+  if(v==='tasks'){ if(status!==undefined)$('fs').value=status||''; if(team!==undefined)$('fteam').value=team; }
+  if(v==='staff'&&status){$('sst').value=status}
+  render();window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+['fq','fs','fsite','fteam','fpri'].forEach(i=>$(i).oninput=renderTasks);
+['sq','sst','steam','ssort'].forEach(i=>$(i).oninput=renderStaff);
+$('asStaff').onchange=e=>{mob.staff=e.target.value;mob.open=null;renderPhone()};
+$('simToggle').onclick=e=>{e.preventDefault();simOn=!simOn;e.target.textContent=simOn?'pause':'resume';toast(simOn?'Simulation running':'Simulation paused')};
+$('resetBtn').onclick=e=>{e.preventDefault();if(confirm('Reset all demo data?')){localStorage.removeItem(KEY);seed();fillSelects();mob={staff:null,tab:'jobs',open:null,modal:null};render()}};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)}
+function exportCSV(){
+  const rows=[['Job','Site','Zone','Type','Priority','Assignee','Staff ID','Team','Due','Start','End','Minutes','Status','Rating','Photos']];
+  S.tasks.forEach(t=>{const s=st(t.assignee);rows.push([t.id,site(t.site).name,t.zone,t.type,t.pri,s.name,s.id,s.team,fmt(t.due),fmt(t.start),fmt(t.end),t.end?Math.round((t.end-t.start)/60e3):'',STATUS_LABEL[eff(t)],t.rating||'',t.photos.length])});
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='hpm-cleaning-report-'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+}
+setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString()},1000);
+
+load();fillSelects();render();
+setInterval(tick,4000);
+</script>
+</body>
+</html>
