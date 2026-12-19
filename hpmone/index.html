@@ -16,7 +16,7 @@
 -->
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;600;700&display=swap');
-:root{--navy:#1F3864;--gold:#C9A227;--cream:#F7F1E6;--ink:#1d2433;--mut:#6b7385;--line:#e4ddd0;--ok:#2e9b57;--bad:#d4433a;--warn:#e08a1e;--blue:#2f6fd0;--card:#fff}
+:root{--navy:#1F3864;--gold:#C9A227;--cream:#F7F1E6;--ink:#1d2433;--mut:#5c6577;--line:#e4ddd0;--ok:#2e9b57;--bad:#d4433a;--warn:#e08a1e;--blue:#2f6fd0;--card:#fff}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{font-family:'Source Sans 3',system-ui,sans-serif;background:var(--cream);color:var(--ink);font-size:15px}
@@ -65,6 +65,7 @@ main{flex:1;padding:18px 22px 90px;max-width:1200px;min-width:0}
 .btn.ghost{background:#fff;color:var(--navy);border:1px solid #cfc6b6}
 .btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
 .btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn.dec{min-height:44px;min-width:56px;padding:10px 16px;font-size:15px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sp{flex:1}
@@ -77,6 +78,7 @@ main{flex:1;padding:18px 22px 90px;max-width:1200px;min-width:0}
 .list{display:flex;flex-direction:column;gap:8px}
 .it{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
 .it:hover{border-color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .it .ic{font-size:22px;width:30px;text-align:center}
 .it .t{font-weight:700}
 .it .s{font-size:13px;color:var(--mut)}
@@ -117,7 +119,8 @@ th{background:#f3ede1;font-size:12px;text-transform:uppercase;letter-spacing:.5p
 .check{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #e2d9c8}
 .check input{width:20px;height:20px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 18px;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw}
-.toast.on{opacity:1}.toast.bad{background:var(--bad)}
+.toast.on{opacity:1}.toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px}
+.toast .undo{background:none;border:0;color:var(--gold);font-weight:700;font-size:16px;min-height:44px;padding:0 6px}.toast.bad{background:var(--bad)}
 .notes{position:absolute;right:10px;top:54px;width:min(400px,94vw);background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:10px;display:none;z-index:30;max-height:70vh;overflow:auto}
 .notes.on{display:block}
 .note{display:flex;gap:10px;padding:8px;border-radius:10px;cursor:pointer;font-size:14px}
@@ -154,7 +157,13 @@ th{background:#f3ede1;font-size:12px;text-transform:uppercase;letter-spacing:.5p
   main{padding:14px 12px 96px}
   .clock{display:none}
   header{padding:6px 10px}
+  body{font-size:17px}
+  .mut,.it .s,.kpi span,nav .who,label{font-size:15px}
+  .chip,.lv,th{font-size:13px}
+  .btn.sm{min-height:40px;font-size:15px}
+  .toast{bottom:76px}
 }
+@media (prefers-reduced-motion: reduce){ .job{animation:none!important} }
 </style>
 </head>
 <body>
@@ -165,7 +174,7 @@ th{background:#f3ede1;font-size:12px;text-transform:uppercase;letter-spacing:.5p
   <div class="sp"></div>
   <div class="clock" id="clock"></div>
   <button class="hbtn" onclick="skipTime()" title="Move the demo clock forward to see late tasks escalate">⏩ +15 min</button>
-  <button class="hbtn bell" id="bell" onclick="toggleNotes()">🔔<i id="bellN">0</i></button>
+  <button class="hbtn bell" id="bell" aria-label="Things waiting for you" onclick="toggleNotes()">🔔<i id="bellN">0</i></button>
   <div class="notes" id="notes"></div>
 </header>
 <div class="wrap">
@@ -300,6 +309,7 @@ function act(id, action, note, pl = {}, me = ME){
   if (!it || !canSee(it, me)) throw Error('Item not found');
   const ok = allowed(it, me);
   if (action === 'decide' ? !ok.has('decide') : !ok.has(action)) throw Error('You cannot do that now');
+  if (action === 'decide' && !pl.approve && !(note || '').trim()) throw Error('Say why you are rejecting');
   if (action === 'accept') it.status = 'accepted';
   else if (action === 'start') it.status = 'progress';
   else if (action === 'check'){ it.checklist[pl.i].ok = pl.ok !== false; }
@@ -502,7 +512,7 @@ const plain = t => t.replace(LEAD, '');
 function itemRow(it){
   const who = it.kind === 'task' ? '👤 ' + h(nm(it.assignee)) + (it.created_by !== it.assignee ? ' · from ' + h(nm(it.created_by)) : '')
     : '🙋 ' + h(nm(it.assignee)) + ' → ' + h(nm(it.approver)) + (it.amount != null ? ' · ' + money(it) : '');
-  return '<div class="it" onclick="openItem(\'' + it.id + '\')"><div class="ic">' + itemIcon(it) + '</div><div class="sp"><div class="t">' + h(plain(it.title)) +
+  return '<div class="it" role="button" tabindex="0" onclick="openItem(\'' + it.id + '\')"><div class="ic">' + itemIcon(it) + '</div><div class="sp"><div class="t">' + h(plain(it.title)) +
     (it.priority === 'urgent' || it.priority === 'high' ? ' <span class="chip st-rework">' + it.priority + '</span>' : '') +
     '</div><div class="s">' + who + ' · ' + (it.kind === 'task' ? 'due ' + fmtDue(it.due_at) : ago(it.created_at)) +
     (it.escalated_to ? ' · ⏫ ' + h(nm(it.escalated_to)) : '') + '</div></div>' + chip(it) + '</div>';
@@ -539,13 +549,17 @@ function render(){
   escalate();
   const nav = navFor(ME);
   if (!nav.some(n => n[0] === VIEW)) VIEW = nav[0][0];
+  // phones: a bottom bar holds at most 5 items; the rest go under "More"
+  const phone = matchMedia('(max-width:760px)').matches, extra = phone && nav.length > 5 ? nav.slice(4) : [];
+  const shown = extra.length ? nav.slice(0, 4).concat([['more','☰','More']]) : nav;
+  const onMore = extra.some(n => n[0] === VIEW);
   const p = P(ME);
   document.getElementById('nav').innerHTML = '<div class="who"><b>' + h(p.name) + '</b>' + lvBadge(ME) + ' ' + h(p.position) + '<br>' + h(dept(p.department).name) + (p.site ? ' · ' + h(SITES[p.site]) : '') + '</div>' +
-    nav.map(n => '<button class="' + (VIEW === n[0] ? 'on' : '') + '" onclick="go(\'' + n[0] + '\')"><span class="ni">' + n[1] + '</span><span>' + n[2] + '</span></button>').join('');
+    shown.map(n => '<button class="' + (VIEW === n[0] || (n[0] === 'more' && onMore) ? 'on' : '') + '" onclick="' + (n[0] === 'more' ? 'moreMenu()' : 'go(\'' + n[0] + '\')') + '"><span class="ni">' + n[1] + '</span><span>' + n[2] + '</span></button>').join('');
   const notes = attention();
   document.getElementById('bellN').textContent = notes.length;
   document.getElementById('bellN').style.display = notes.length ? '' : 'none';
-  document.getElementById('notes').innerHTML = notes.length ? notes.slice(0, 30).map(n => '<div class="note" onclick="toggleNotes();openItem(\'' + n.it.id + '\')"><span>' + n.icon + '</span><span>' + n.text + '<div class="mut">' + ago(n.it.updated_at) + '</div></span></div>').join('') : '<div class="note">Nothing waiting for you 🎉</div>';
+  document.getElementById('notes').innerHTML = notes.length ? notes.slice(0, 30).map(n => '<div class="note" role="button" tabindex="0" onclick="toggleNotes();openItem(\'' + n.it.id + '\')"><span>' + n.icon + '</span><span>' + n.text + '<div class="mut">' + ago(n.it.updated_at) + '</div></span></div>').join('') : '<div class="note">Nothing waiting for you 🎉</div>';
   document.getElementById('clock').textContent = new Intl.DateTimeFormat('en-GB', {timeZone:TZ, weekday:'short', hour:'2-digit', minute:'2-digit'}).format(now());
   const v = {myday:vMyDay, tasks:vTasks, requests:vRequests, team:vTeam, reports:vReports, directory:vDirectory, settings:vSettings, pic:vPicture}[VIEW];
   document.getElementById('main').innerHTML = v();
@@ -576,7 +590,7 @@ function vMyDay(){
       (team.length ? kpi(tItems.filter(isLate).length, 'Late in my team', 'red') + kpi(tItems.filter(it => it.status === 'done' && dayKey(it.done_at) === dayKey(now())).length, 'Team done today', 'green') : '') +
       kpi(DB.items.filter(it => it.approver === me && it.status === 'pending').length, 'Waiting for my OK', 'gold') +
     '</div><div class="grid g2"><div><h3>Needs you now</h3>' +
-    (notes.length ? '<div class="list">' + notes.slice(0, 8).map(n => '<div class="it" onclick="openItem(\'' + n.it.id + '\')"><div class="ic">' + n.icon + '</div><div class="sp">' + n.text + '<div class="s">' + ago(n.it.updated_at) + '</div></div></div>').join('') + '</div>' : '<div class="empty">Nothing waiting 🎉</div>') +
+    (notes.length ? '<div class="list">' + notes.slice(0, 8).map(n => '<div class="it" role="button" tabindex="0" onclick="openItem(\'' + n.it.id + '\')"><div class="ic">' + n.icon + '</div><div class="sp">' + n.text + '<div class="s">' + ago(n.it.updated_at) + '</div></div></div>').join('') + '</div>' : '<div class="empty">Nothing waiting 🎉</div>') +
     '</div><div><div class="row"><h3>My tasks</h3><div class="sp"></div><button class="btn sm gold" onclick="newTask()">+ New task</button></div>' + listOf(today, 'No open tasks') + '</div></div>';
 }
 const kpi = (n, label, cls = '') => '<div class="kpi ' + cls + '"><b>' + n + '</b><span>' + label + '</span></div>';
@@ -612,8 +626,8 @@ function vRequests(){
     DB.kinds.map(k => '<button class="kpi" style="text-align:center;cursor:pointer" onclick="newRequest(\'' + k.kind + '\')"><b style="font-size:34px">' + k.icon + '</b><span>' + h(k.label) + '</span></button>').join('') +
     '</div><h3 style="margin-top:18px">My requests</h3>' + listOf(mine, 'You have not asked for anything yet') +
     '</div><div><h3>Waiting for my decision</h3>' +
-    (forMe.length ? '<div class="list">' + forMe.map(it => it.status === 'pending' ? '<div class="it"><div class="ic">' + kindOf(it.kind).icon + '</div><div class="sp" onclick="openItem(\'' + it.id + '\')"><div class="t">' + h(it.title) + '</div><div class="s">' + h(nm(it.assignee)) + ' · ' + h(P(it.assignee).position) + (it.amount != null ? ' · <b>' + money(it) + '</b>' : '') + ' · ' + ago(it.created_at) + '</div></div>' +
-      '<button class="btn ok sm" onclick="decide(\'' + it.id + '\',true)">' + (it.kind === 'sos' ? "I'm on it" : 'Approve') + '</button>' + (it.kind === 'sos' ? '' : '<button class="btn bad sm" onclick="decide(\'' + it.id + '\',false)">Reject</button>') + '</div>' : itemRow(it)).join('') + '</div>' : '<div class="empty">Nothing to decide</div>') +
+    (forMe.length ? '<div class="list">' + forMe.map(it => it.status === 'pending' ? '<div class="it"><div class="ic">' + kindOf(it.kind).icon + '</div><div class="sp" role="button" tabindex="0" onclick="openItem(\'' + it.id + '\')"><div class="t">' + h(it.title) + '</div><div class="s">' + h(nm(it.assignee)) + ' · ' + h(P(it.assignee).position) + (it.amount != null ? ' · <b>' + money(it) + '</b>' : '') + ' · ' + ago(it.created_at) + '</div></div>' +
+      '<button class="btn ok dec" onclick="decide(\'' + it.id + '\',true)">' + (it.kind === 'sos' ? "I'm on it" : 'Approve') + '</button>' + (it.kind === 'sos' ? '' : '<button class="btn bad dec" onclick="askReason(\'' + it.id + '\',\'reject\')">Reject</button>') + '</div>' : itemRow(it)).join('') + '</div>' : '<div class="empty">Nothing to decide</div>') +
     '<p class="mut">Requests go to the nearest boss whose approval limit covers the amount (set in Settings). Vehicle requests go to the Dispatcher.</p></div></div>';
 }
 
@@ -712,7 +726,7 @@ function vSettings(){
 // Khmer captions are DRAFTS: they need checking by a native speaker.
 const SAY = {
   clockin:['ចូលធ្វើការ','Clock in'], hello:['សួស្តី','Hello'], start:['ចាប់ផ្តើម','Start'], photo:['ថតរូប','Take a photo'],
-  done:['រួចរាល់','Done'], great:['ល្អណាស់','Well done'], fix:['សូមកែម្តងទៀត','Please fix it'], help:['ជំនួយ','Help is coming'], home:['ទៅផ្ទះ','Go home'], wait:['រង់ចាំពិនិត្យ','Waiting for check'],
+  done:['រួចរាល់','Done'], great:['ល្អណាស់','Well done'], fix:['សូមកែម្តងទៀត','Please fix it'], help:['ជំនួយ','Help is coming'], sos:['ត្រូវការជំនួយមែនទេ?','Do you need help?'], home:['ទៅផ្ទះ','Go home'], wait:['រង់ចាំពិនិត្យ','Waiting for check'],
 };
 const cap = k => '<small>' + SAY[k][0] + ' · ' + SAY[k][1] + '</small>';
 function tone(kind){
@@ -724,12 +738,18 @@ function tone(kind){
   } catch(e){}
 }
 function say(k){
-  tone(k === 'fix' ? 'bad' : 'ok');
+  tone(k === 'fix' ? 'bad' : 'ok'); sayOnly(k);
+}
+function sayOnly(k){
   try { const u = new SpeechSynthesisUtterance(SAY[k][1]); u.lang = 'en'; const v = speechSynthesis.getVoices().find(v => /^km/.test(v.lang));
         if (v){ u.voice = v; u.text = SAY[k][0]; u.lang = v.lang; } speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){}
 }
 function vPicture(){
   const me = ME, p = P(me), att = DB.att[me], ini = p.name.split(' ').map(w => w[0]).join('').slice(0, 2);
+  if (window._sosAsk) return '<div class="pic"><div style="font-size:110px;margin:10px 0">🆘</div>' + cap('sos') +
+    '<div class="row" style="justify-content:center;gap:18px;margin-top:22px;flex-wrap:nowrap">' +
+    '<button class="bigbtn" style="background:var(--bad);width:46%;margin:0" aria-label="Yes, send for help" onclick="picSOSyes()">✔</button>' +
+    '<button class="bigbtn" style="background:#8a93a6;width:46%;margin:0" aria-label="No, go back" onclick="picSOSno()">✖</button></div></div>';
   const head = '<div class="pic"><div class="me"><div class="face">' + h(ini) + '</div><div style="text-align:left"><b class="osw" style="font-size:20px">' + h(p.name) + '</b><div class="mut">' + h(p.position) + ' · ' + h(SITES[p.site] || '') + '</div></div></div>';
   if (!att || !att.in || att.out)
     return head + '<button class="bigbtn" style="background:var(--ok)" onclick="clock(\'in\')">👆' + cap('clockin') + '</button></div>';
@@ -754,7 +774,7 @@ function vPicture(){
       return '<button class="job s-' + st + '" onclick="window._job=\'' + it.id + '\';tone(\'tap\');render()">' + jobIcon(it) +
         '<span class="badge">' + ({done:'✅', submitted:'⏳', progress:'▶️', rework:'↩️', late:'⏰'}[st] || '') + '</span><small>' + fmtT(it.due_at) + '</small></button>'; }).join('') + '</div>' +
     (jobs.length ? '' : '<p style="font-size:64px">🎉</p>') +
-    (sent ? '<p style="font-size:44px;margin:16px 0 0">' + (sent.status === 'pending' ? '📣' : '🏃') + '</p>' + cap('help') : '<button class="sos" onclick="picSOS()">🆘</button>') +
+    (sent ? '<p style="font-size:44px;margin:16px 0 0">' + (sent.status === 'pending' ? '📣' : '🏃') + '</p>' + cap('help') : '<button class="sos" aria-label="Call for help" onclick="picSOS()">🆘</button>') +
     '<div><button class="btn ghost" style="font-size:30px;margin-top:18px;padding:6px 24px" onclick="clock(\'out\')">🏠</button></div></div>';
 }
 function jobIcon(it){
@@ -766,11 +786,10 @@ function picAct(a){
   catch(e){ tone('bad'); toast(e.message, true); }
   render();
 }
-function picSOS(){
-  if (!confirm('🆘 ?')) return;
-  try { sos(); say('help'); } catch(e){ toast(e.message, true); }
-  render();
-}
+// 🆘 asks again with pictures only: big ✔ sends, big ✖ goes back (no reading needed)
+function picSOS(){ window._sosAsk = true; tone('bad'); sayOnly('sos'); render(); }
+function picSOSyes(){ window._sosAsk = false; try { sos(); say('help'); } catch(e){ toast(e.message, true); } render(); }
+function picSOSno(){ window._sosAsk = false; tone('tap'); render(); }
 // photo: the phone camera; scaled down to keep it small
 function snap(){
   const inp = document.getElementById('camera');
@@ -793,8 +812,11 @@ function addProof(id, url){
 // =====================================================================
 // 5. Item drawer, forms and actions
 // =====================================================================
-function openItem(id){ OPENED = id; drawItem(); document.getElementById('drawer').classList.add('on'); document.getElementById('shade').classList.add('on'); }
-function closeAll(){ OPENED = null; ['drawer','modal','shade','notes'].forEach(i => document.getElementById(i).classList.remove('on')); }
+function openItem(id){ window._back = document.activeElement; OPENED = id; drawItem(); document.getElementById('drawer').classList.add('on'); document.getElementById('shade').classList.add('on'); const x = document.querySelector('#drawer .x'); if (x) x.focus(); }
+function closeAll(){
+  OPENED = null; ['drawer','modal','shade','notes'].forEach(i => document.getElementById(i).classList.remove('on'));
+  const b = window._back; window._back = null; if (b && document.body.contains(b)) b.focus();   // return focus where it was
+}
 function toggleNotes(){ document.getElementById('notes').classList.toggle('on'); }
 function drawItem(){
   const it = DB.items.find(x => x.id === OPENED);
@@ -803,7 +825,7 @@ function drawItem(){
   const stage = !task ? -1 : ({open:1, accepted:1, progress:2, rework:2, submitted:3, done:5, cancelled:-1})[it.status];
   const ev = DB.events.filter(e => e.item === it.id).sort((a, b) => a.at - b.at);
   const team = [P(ME)].concat(teamOf(ME)).filter(p => p.id !== it.assignee);
-  let b = '<button class="x" onclick="closeAll()">×</button><div class="mut">' + (task ? 'Task' : kindOf(it.kind).label + ' request') + '</div><h2 style="margin-top:2px">' + itemIcon(it) + ' ' + h(plain(it.title)) + '</h2>' + chip(it) +
+  let b = '<button class="x" aria-label="Close" onclick="closeAll()">×</button><div class="mut">' + (task ? 'Task' : kindOf(it.kind).label + ' request') + '</div><h2 style="margin-top:2px">' + itemIcon(it) + ' ' + h(plain(it.title)) + '</h2>' + chip(it) +
     (task ? '<div class="steps">' + STEPS.map((s, i) => '<div data-i="' + s[0] + '" class="' + (i <= stage ? 'on' : '') + (i === stage + 1 && stage >= 0 && stage < 5 ? ' now' : '') + '">' + s[1] + '</div>').join('') + '</div>' : '<p></p>') +
     '<div class="card"><div>👤 <b>' + h(nm(it.assignee)) + '</b> <span class="mut">' + h(P(it.assignee).position) + '</span></div>' +
     (task ? '<div class="mut">From ' + h(nm(it.created_by)) + ' · due ' + fmtDue(it.due_at) + (it.site ? ' · 📍 ' + h(SITES[it.site] || it.site) : '') + (it.needs_photo ? ' · 📷 photo needed' : '') + '</div>'
@@ -817,8 +839,8 @@ function drawItem(){
   if (ok.has('accept') && it.status === 'open') B.push('<button class="btn ghost" onclick="doAct(\'accept\')">👍 Accept</button>');
   if (ok.has('start')) B.push('<button class="btn" onclick="doAct(\'start\')">▶️ Start</button>');
   if (ok.has('submit')) B.push('<button class="btn ok" onclick="doAct(\'submit\')">✅ Done, send for check</button>');
-  if (ok.has('verify')) B.push('<span class="row">' + [5,4,3,2,1].map(r => '<button class="btn ok sm" onclick="doAct(\'verify\',null,{rating:' + r + '})">' + r + '⭐</button>').join('') + '</span><button class="btn bad" onclick="doAct(\'rework\',prompt(\'What needs fixing?\'))">↩️ Fix it</button>');
-  if (ok.has('decide')) B.push('<button class="btn ok" onclick="decide(\'' + it.id + '\',true)">' + (it.kind === 'sos' ? "🏃 I'm on it" : '👍 Approve') + '</button>' + (it.kind === 'sos' ? '' : '<button class="btn bad" onclick="decide(\'' + it.id + '\',false)">👎 Reject</button>'));
+  if (ok.has('verify')) B.push('<span class="row">' + [5,4,3,2,1].map(r => '<button class="btn ok dec" aria-label="Checked, ' + r + ' stars" onclick="doAct(\'verify\',null,{rating:' + r + '})">' + r + '⭐</button>').join('') + '</span><button class="btn bad dec" onclick="askReason(OPENED,\'rework\')">↩️ Fix it</button>');
+  if (ok.has('decide')) B.push('<button class="btn ok dec" onclick="decide(\'' + it.id + '\',true)">' + (it.kind === 'sos' ? "🏃 I'm on it" : '👍 Approve') + '</button>' + (it.kind === 'sos' ? '' : '<button class="btn bad dec" onclick="askReason(\'' + it.id + '\',\'reject\')">👎 Reject</button>'));
   if (ok.has('reassign') && team.length) B.push('<select style="width:auto" onchange="if(this.value)doAct(\'reassign\',null,{to:this.value})"><option value="">↪ Give to…</option>' + team.slice(0, 120).map(p => '<option value="' + p.id + '">' + h(p.name) + ' · ' + h(p.position) + '</option>').join('') + '</select>');
   if (ok.has('cancel')) B.push('<button class="btn ghost" onclick="if(confirm(\'Cancel this?\'))doAct(\'cancel\')">Cancel</button>');
   if (B.length) b += '<div class="row" style="margin:16px 0">' + B.join('') + '</div>';
@@ -828,14 +850,43 @@ function drawItem(){
   document.getElementById('drawer').innerHTML = b;
 }
 function doAct(action, note, pl){
-  if (action === 'rework' && note === null) return;
+  if (action === 'verify'){ const id = OPENED; return later(id, 'Checked ' + (pl.rating || 5) + '⭐', () => act(id, 'verify', note, pl)); }
   try { const s = act(OPENED, action, note, pl || {}); if (action !== 'check') toast(action === 'comment' ? 'Sent' : 'Now: ' + (STATUS[s] || s)); }
   catch(e){ toast(e.message, true); }
   render();
 }
-function decide(id, yes){ OPENED = OPENED || null; try { act(id, 'decide', null, {approve:yes}); toast(yes ? 'Approved' : 'Rejected'); } catch(e){ toast(e.message, true); } render(); }
+// Approve and check-with-stars wait 5 seconds, with Undo, before they are saved
+let PENDING = null;
+function later(id, label, fn){
+  flushPending();
+  try { const it = DB.items.find(x => x.id === id), ok = allowed(it); if (!ok.has('verify') && !ok.has('decide')) throw Error('You cannot do that now'); }
+  catch(e){ return toast(e.message, true); }
+  PENDING = {id, fn, t:setTimeout(flushPending, 5000)};
+  toast(label + ' ✓', false, true); closeAll(); render();
+}
+function flushPending(){ const p = PENDING; if (!p) return; PENDING = null; clearTimeout(p.t); try { p.fn(); } catch(e){ toast(e.message, true); } render(); }
+function undoPending(){ if (!PENDING) return; clearTimeout(PENDING.t); const id = PENDING.id; PENDING = null; toast('Undone'); render(); openItem(id); }
+// a reason is needed to reject a request or send a task back
+function askReason(id, kind){
+  const rej = kind === 'reject';
+  modal('<h2>' + (rej ? '👎 Reject' : '↩️ Fix it') + '</h2><label>' + (rej ? 'Why are you rejecting it?' : 'What needs fixing?') + '</label><textarea id="why"></textarea>' +
+    '<div class="row" style="margin-top:14px"><div class="sp"></div><button class="btn ghost dec" onclick="closeAll()">Keep</button><button class="btn bad dec" onclick="sendReason(\'' + id + '\',\'' + kind + '\')">' + (rej ? 'Reject' : 'Send back') + '</button></div>');
+}
+function sendReason(id, kind){
+  const why = document.getElementById('why').value;
+  try { if (kind === 'reject') act(id, 'decide', why, {approve:false}); else act(id, 'rework', why); closeAll(); toast(kind === 'reject' ? 'Rejected' : 'Sent back'); }
+  catch(e){ toast(e.message, true); }
+  render();
+}
+function decide(id, yes){
+  const it = DB.items.find(x => x.id === id);
+  if (yes && it && it.kind !== 'sos') return later(id, 'Approved', () => act(id, 'decide', null, {approve:true}));
+  if (!yes) return askReason(id, 'reject');
+  try { act(id, 'decide', null, {approve:true}); toast("You're on it"); } catch(e){ toast(e.message, true); }
+  render();
+}
 
-function modal(html){ const m = document.getElementById('modal'); m.innerHTML = '<button class="x" onclick="closeAll()">×</button>' + html; m.classList.add('on'); document.getElementById('shade').classList.add('on'); }
+function modal(html){ const m = document.getElementById('modal'); m.innerHTML = '<button class="x" aria-label="Close" onclick="closeAll()">×</button>' + html; m.classList.add('on'); document.getElementById('shade').classList.add('on'); window._back = window._back || document.activeElement; const f = m.querySelector('input,textarea,select'); (f || m.querySelector('.x')).focus(); }
 
 // new task: you can choose yourself or anyone below you; the least busy person is suggested
 function newTask(pre){
@@ -887,14 +938,21 @@ function clock(dir){
   save(); render();
 }
 function rollCall(id){ DB.att[id] = {in:now(), out:null, by:ME}; save(); toast(nm(id) + ' marked present'); render(); }
-function switchUser(id){ ME = DB.me = id; VIEW = navFor(id)[0][0]; window._job = null; TAB = 'mine'; closeAll(); save(); render(); }
+function switchUser(id){ flushPending(); ME = DB.me = id; VIEW = navFor(id)[0][0]; window._job = null; TAB = 'mine'; closeAll(); save(); render(); }
+function moreMenu(){
+  const extra = navFor(ME).slice(4);
+  modal('<h2>More</h2><div class="list">' + extra.map(n => '<button class="it" style="font:inherit;font-weight:700;width:100%;min-height:56px" onclick="closeAll();go(\'' + n[0] + '\')"><span class="ic">' + n[1] + '</span>' + n[2] + '</button>').join('') + '</div>');
+}
+matchMedia('(max-width:760px)').addEventListener('change', () => render());
 function go(v){ VIEW = v; window._job = null; render(); window.scrollTo(0, 0); }
-function skipTime(){
+function skipTime(){ flushPending();
   DB.offset = (DB.offset || 0) + 15 * 60e3;
   const n = escalate(); save(); render();
   toast('Clock moved 15 min.' + (n ? ' ⏫ ' + n + ' late task' + (n > 1 ? 's' : '') + ' went up the line.' : ''));
 }
-function toast(msg, bad){ const t = document.getElementById('toast'); t.textContent = msg; t.className = 'toast on' + (bad ? ' bad' : ''); clearTimeout(window._tt); window._tt = setTimeout(() => t.className = 'toast', 2600); }
+function toast(msg, bad, undo){ const t = document.getElementById('toast'); t.textContent = msg;
+  if (undo){ const u = document.createElement('button'); u.className = 'undo'; u.textContent = 'Undo'; u.onclick = undoPending; t.appendChild(u); }
+  t.className = 'toast on' + (bad ? ' bad' : '') + (undo ? ' act' : ''); clearTimeout(window._tt); window._tt = setTimeout(() => t.className = 'toast', undo ? 5000 : 2600); }
 
 // ---------- directory edits ----------
 function editPerson(id){
@@ -965,7 +1023,11 @@ function setEsc(steps, max){
 // =====================================================================
 // 6. Start
 // =====================================================================
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeAll();
+  // rows that act like buttons: Enter or Space opens them, as for a real button
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role=button]')){ e.preventDefault(); e.target.click(); }
+});
 load(); fillPicker(); render();
 setInterval(render_quiet, 60e3);   // keeps the clock and late flags fresh
 function render_quiet(){ if (!document.querySelector('.modal.on') && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') render(); }

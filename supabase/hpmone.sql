@@ -244,7 +244,7 @@ end $$;
 --   verify {rating}, rework (note needed)                   : the task giver or anyone above the doer
 --   reassign {to}                                           : the giver or anyone above the doer; "to" must be in your team
 --   cancel                                                  : the task giver
---   decide {approve: true/false}                            : the approver of a request
+--   decide {approve: true/false}                            : the approver of a request (a rejection needs a note)
 --   comment (note)                                          : anyone who can see it
 create or replace function one_act(p_item uuid, p_action text, p_note text default null, p_payload jsonb default '{}')
 returns text language plpgsql security definer set search_path = public as $$
@@ -295,6 +295,9 @@ begin
     update one_items set status = 'cancelled' where id = p_item;
   elsif p_action = 'decide' then
     if it.approver is distinct from me or it.status <> 'pending' then raise exception 'This is not waiting for you'; end if;
+    if not coalesce((p_payload->>'approve')::boolean, false) and coalesce(trim(p_note), '') = '' then
+      raise exception 'Say why you are rejecting';
+    end if;
     update one_items set status = case when coalesce((p_payload->>'approve')::boolean, false) then 'approved' else 'rejected' end,
            done_at = now() where id = p_item;
     p_action := case when (p_payload->>'approve')::boolean then 'approved' else 'rejected' end;
