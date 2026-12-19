@@ -1,0 +1,4 @@
+id,name,position,department,site,reports_to,phone,email
+HPM001,Example Director,Director,EXE,HQ,,012000000,director@example.com
+HPM010,Example Manager,Operations Manager,OPS,HQ,HPM001,012000001,
+HPM101,Example Supervisor,Site Supervisor,OPS,HQ,HPM010,012000002,

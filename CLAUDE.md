@@ -16,6 +16,8 @@ HPM (Group HPM / One More Ltd) apps for managing staff in the field. The users a
 | `supabase/seed.sql` | Demo sites, zones, job types and routine | |
 | `docs/SETUP.md` | Go-live guide for HPM staff with no programming background | Keep it plain English, step by step |
 | `docs/decisions.md` | Why things are the way they are | Add a line whenever a design decision is made |
+| `hpmone/index.html` | HPM One demo: directory-driven app for all staff (My Day, tasks, requests, team, reports, directory, settings; level 0 gets the picture screen). Runs on `sample-directory.js` and localStorage only. | Its rules copy `supabase/hpmone.sql` (`one_*` functions). Change both together. |
+| `supabase/hpmone.sql`, `hpmone-seed.sql` | HPM One database: directory with reporting-line paths, tasks and requests (`one_items`), routing by approval limits, escalation, CSV import. Run after `schema.sql`. | Safe to re-run. People only write through `one_*` functions. Sample people: regenerate the seed, `sample-directory.js` and `people-template.csv` together. |
 | `fleet-dispatch-live.html` | Vehicle booking. A separate app, not yet joined to CleanOps. | |
 | `hpm-workspace-kit/` | Template for HPM's whole work folder (floor guide, PLACEMENT.md, LOG.md, autosave hook) | `template/` is copied by the user; keep it generic |
 

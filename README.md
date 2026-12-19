@@ -6,6 +6,7 @@
 | `supabase/` | Database for CleanOps: `schema.sql` (tables, security, cleaner functions), `seed.sql` (demo sites and zones), `schedule.sql` (daily jobs), `staff-template.csv` |
 | `docs/SETUP.md` | Step-by-step guide to going live (Supabase + Netlify) |
 | `docs/privacy-notice.md` | What the app does on staff phones (translate to Khmer) |
+| `hpmone/` | **HPM One**: one app for every staff member; screens and rights come from the staff directory. Demo with 72 sample people (`hpmone/index.html`, "Viewing as" picker). Database: `supabase/hpmone.sql` + `hpmone-seed.sql`; directory template `supabase/people-template.csv`. Plan: `docs/hpm-one/`. |
 | `fleet-dispatch-live.html` | Vehicle booking (separate) |
 | `hpm-workspace-kit/` | Folder design for all HPM work: floor guide, placement rules, handover log, Git autosave. See its README. |
 

@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HPM One</title>
+<meta name="theme-color" content="#1F3864">
+<!--
+  HPM One: one app for every HPM staff member. What you see depends on your
+  position in the staff directory (level 0–5 and who you report to).
+
+  THIS FILE IS THE DEMO. It runs in the browser with sample people
+  (sample-directory.js) and keeps everything in this browser only (localStorage).
+  The rules below copy the database rules in supabase/hpmone.sql one for one:
+  if you change a rule here, change it there too, and the other way round.
+-->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;600;700&display=swap');
+:root{--navy:#1F3864;--gold:#C9A227;--cream:#F7F1E6;--ink:#1d2433;--mut:#6b7385;--line:#e4ddd0;--ok:#2e9b57;--bad:#d4433a;--warn:#e08a1e;--blue:#2f6fd0;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Source Sans 3',system-ui,sans-serif;background:var(--cream);color:var(--ink);font-size:15px}
+h1,h2,h3,.osw{font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.2px}
+h2{font-size:20px;margin:0 0 12px;color:var(--navy)}
+h3{font-size:15px;margin:0 0 8px;color:var(--navy);text-transform:uppercase;letter-spacing:.6px}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid #cfc6b6;border-radius:8px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:70px}
+label{display:block;font-weight:600;font-size:13px;color:var(--mut);margin:10px 0 4px}
+/* ---------- top bar ---------- */
+header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap}
+.logo{font-family:Oswald;font-weight:700;font-size:20px;letter-spacing:1px;white-space:nowrap}
+.logo b{color:var(--gold)}
+.viewas{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border-radius:10px;padding:4px 8px;flex:1;min-width:220px;max-width:430px}
+.viewas span{font-size:12px;opacity:.75;white-space:nowrap}
+.viewas select{background:transparent;color:#fff;border:0;padding:4px;font-weight:600}
+.viewas select option,.viewas select optgroup{color:var(--ink)}
+.clock{font-family:Oswald;font-size:15px;white-space:nowrap}
+.hbtn{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;padding:6px 10px;white-space:nowrap}
+.hbtn:hover{background:rgba(255,255,255,.22)}
+.bell{position:relative}
+.bell i{position:absolute;top:-4px;right:-4px;background:var(--bad);color:#fff;font-style:normal;font-size:11px;border-radius:10px;padding:0 5px;min-width:18px;text-align:center}
+.demo-tag{background:var(--gold);color:var(--navy);font-weight:700;font-size:11px;border-radius:6px;padding:2px 6px}
+/* ---------- layout ---------- */
+.wrap{display:flex;min-height:calc(100% - 52px)}
+nav{width:200px;flex:none;padding:14px 10px;border-right:1px solid var(--line);background:#fbf8f2}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;color:var(--ink);font-weight:600}
+nav button.on{background:var(--navy);color:#fff}
+nav button:hover:not(.on){background:#efe8da}
+nav .who{padding:8px 12px 14px;font-size:13px;color:var(--mut)}
+nav .who b{display:block;color:var(--ink);font-size:15px}
+main{flex:1;padding:18px 22px 90px;max-width:1200px;min-width:0}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;border-left:5px solid var(--navy)}
+.kpi b{display:block;font-family:Oswald;font-size:30px;color:var(--navy);line-height:1.1}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.red{border-left-color:var(--bad)}.kpi.red b{color:var(--bad)}
+.kpi.gold{border-left-color:var(--gold)}
+.kpi.green{border-left-color:var(--ok)}.kpi.green b{color:var(--ok)}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;background:var(--navy);color:#fff}
+.btn.gold{background:var(--gold);color:var(--navy)}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid #cfc6b6}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.mut{color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:1px solid #cfc6b6;background:#fff;border-radius:20px;padding:6px 14px;font-weight:600;color:var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tabs button i{font-style:normal;background:var(--gold);color:var(--navy);border-radius:10px;padding:0 6px;margin-left:4px;font-size:12px}
+/* item list */
+.list{display:flex;flex-direction:column;gap:8px}
+.it{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.it:hover{border-color:var(--gold)}
+.it .ic{font-size:22px;width:30px;text-align:center}
+.it .t{font-weight:700}
+.it .s{font-size:13px;color:var(--mut)}
+.chip{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.st-open,.st-accepted{background:#e9edf5;color:var(--navy)}
+.st-progress{background:#dde9fb;color:var(--blue)}
+.st-submitted,.st-pending{background:#fdf0d9;color:#9a5d00}
+.st-done,.st-approved{background:#dcf2e3;color:var(--ok)}
+.st-rework,.st-rejected{background:#fbe0de;color:var(--bad)}
+.st-cancelled{background:#eee;color:#888}
+.late{background:var(--bad);color:#fff}
+.lv{display:inline-block;font-family:Oswald;font-size:12px;border-radius:6px;padding:1px 6px;color:#fff;background:#888}
+.lv5{background:var(--gold);color:var(--navy)}.lv4{background:var(--navy)}.lv3{background:var(--blue)}.lv2{background:#1d8a8a}.lv1{background:#7b6fb0}.lv0{background:var(--ok)}
+.empty{padding:26px;text-align:center;color:var(--mut);background:#fff;border:1px dashed #d8cfbf;border-radius:12px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eee6d8;font-size:14px;vertical-align:middle}
+th{background:#f3ede1;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
+.tbl{overflow:auto;border:1px solid var(--line);border-radius:12px}
+.bar{height:10px;border-radius:5px;background:#eee6d8;overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:var(--ok)}
+/* drawer & modal */
+.shade{position:fixed;inset:0;background:rgba(20,28,45,.45);z-index:40;display:none}
+.shade.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--cream);z-index:50;transform:translateX(105%);transition:transform .2s;overflow:auto;padding:18px 20px 60px;box-shadow:-10px 0 30px rgba(0,0,0,.2)}
+.drawer.on{transform:none}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:90vh;overflow:auto;background:var(--cream);z-index:60;border-radius:16px;padding:18px 20px;display:none;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.modal.on{display:block}
+.x{float:right;border:0;background:none;font-size:24px;line-height:1;color:var(--mut)}
+.steps{display:flex;gap:4px;margin:10px 0 14px}
+.steps div{flex:1;text-align:center;font-size:11px;font-weight:700;color:#aaa;padding-top:26px;position:relative}
+.steps div:before{content:attr(data-i);position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:18px;filter:grayscale(1);opacity:.45}
+.steps div.on{color:var(--navy)}.steps div.on:before{filter:none;opacity:1}
+.steps div.now{color:var(--gold)}
+.hist{border-left:3px solid var(--line);padding-left:12px;margin-left:4px}
+.hist div{font-size:13px;margin-bottom:6px}
+.proof{display:flex;gap:8px;flex-wrap:wrap}
+.proof img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.check{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #e2d9c8}
+.check input{width:20px;height:20px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 18px;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw}
+.toast.on{opacity:1}.toast.bad{background:var(--bad)}
+.notes{position:absolute;right:10px;top:54px;width:min(400px,94vw);background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:10px;display:none;z-index:30;max-height:70vh;overflow:auto}
+.notes.on{display:block}
+.note{display:flex;gap:10px;padding:8px;border-radius:10px;cursor:pointer;font-size:14px}
+.note:hover{background:var(--cream)}
+.tree details{margin-left:18px}
+.tree summary{cursor:pointer;padding:3px 0}
+.tree>details{margin-left:0}
+.err{background:#fbe0de;color:#8f231c;border-radius:10px;padding:10px 12px;font-size:14px}
+.good{background:#dcf2e3;color:#1d6b3b;border-radius:10px;padding:10px 12px;font-size:14px}
+.suggest{font-size:12px;color:var(--ok);font-weight:700}
+/* ---------- picture screen (level 0) ---------- */
+.pic{max-width:520px;margin:0 auto;font-family:'Kantumruy Pro','Source Sans 3',sans-serif;text-align:center}
+.pic .me{display:flex;align-items:center;gap:12px;justify-content:center;margin:4px 0 14px}
+.face{width:60px;height:60px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-family:Oswald;font-size:24px}
+.bigbtn{display:grid;place-items:center;width:100%;border:0;border-radius:28px;color:#fff;font-size:72px;padding:22px 0 12px;box-shadow:0 6px 0 rgba(0,0,0,.18);margin-bottom:14px}
+.bigbtn small{display:block;font-size:15px;font-weight:600;margin-top:4px;opacity:.9}
+.bigbtn:disabled{background:#c9c3b8!important;box-shadow:none}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.jobs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.job{border:0;border-radius:22px;background:#fff;padding:14px 6px 10px;font-size:52px;box-shadow:0 4px 0 rgba(0,0,0,.08);position:relative;border:4px solid transparent}
+.job small{display:block;font-size:14px;color:var(--mut);font-weight:600}
+.job.s-progress{border-color:var(--blue)}
+.job.s-submitted{border-color:var(--warn)}
+.job.s-rework,.job.s-late{border-color:var(--bad);animation:pulse 1.2s infinite}
+.job.s-done{background:#dcf2e3;opacity:.75}
+.job .badge{position:absolute;top:6px;right:10px;font-size:26px}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(212,67,58,.25)}}
+.sos{background:var(--bad);color:#fff;border:0;border-radius:50%;width:84px;height:84px;font-size:34px;font-weight:700;margin-top:18px;box-shadow:0 5px 0 #8f231c}
+@media (max-width:760px){
+  nav{position:fixed;bottom:0;left:0;right:0;width:auto;display:flex;padding:4px;z-index:25;border-top:1px solid var(--line);border-right:0;overflow-x:auto}
+  nav .who{display:none}
+  nav button{flex-direction:column;gap:0;font-size:11px;padding:6px 8px;min-width:64px;align-items:center;text-align:center}
+  nav button .ni{font-size:20px}
+  main{padding:14px 12px 96px}
+  .clock{display:none}
+  header{padding:6px 10px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">HPM <b>ONE</b></div>
+  <span class="demo-tag" title="Sample people. Nothing leaves this browser.">DEMO</span>
+  <div class="viewas"><span>Viewing as</span><select id="viewas" onchange="switchUser(this.value)"></select></div>
+  <div class="sp"></div>
+  <div class="clock" id="clock"></div>
+  <button class="hbtn" onclick="skipTime()" title="Move the demo clock forward to see late tasks escalate">⏩ +15 min</button>
+  <button class="hbtn bell" id="bell" onclick="toggleNotes()">🔔<i id="bellN">0</i></button>
+  <div class="notes" id="notes"></div>
+</header>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div class="shade" id="shade" onclick="closeAll()"></div>
+<div class="drawer" id="drawer"></div>
+<div class="modal" id="modal"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="camera" accept="image/*" capture="environment" style="display:none">
+
+<script src="sample-directory.js"></script>
+<script>
+'use strict';
+// =====================================================================
+// 1. Data and storage (demo: this browser only)
+// =====================================================================
+const TZ = 'Asia/Phnom_Penh';
+const KEY = 'hpmone.demo.v1';
+const SITES = {HQ:'Head Office',TA:'Tower A',TB:'Tower B',CN:'Canteen',CL:'Clinic',WH:'Warehouse',GH:'Guest House',CP:'Car Park'};
+const STEPS = [['📝','Create'],['👤','Assign'],['🛠️','Do'],['📷','Prove'],['✅','Verify'],['📊','Report']];
+const OPEN = ['open','accepted','progress','rework'];
+let DB, ME, PX = {}, POS = {};
+let VIEW = 'myday', TAB = 'mine', OPENED = null, DIRTAB = 'tree', IMPORT = null;
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(DB)); }
+function load(){
+  try { DB = JSON.parse(localStorage.getItem(KEY)); } catch(e){ DB = null; }
+  if (!DB || !DB.people) fresh();
+  index(); rebuildPaths();
+  ME = PX[DB.me] ? DB.me : 'HPM001';
+}
+function fresh(){
+  const s = JSON.parse(JSON.stringify(window.HPM_SAMPLE));
+  DB = {departments:s.departments, positions:s.positions, kinds:s.kinds, limits:s.limits, settings:s.settings,
+        people:s.people.map(p => Object.assign(p, {active:true, path:null})),
+        items:[], events:[], att:{}, offset:0, me:'HPM001'};
+  index(); rebuildPaths(); seed(); save();
+}
+function index(){
+  PX = {}; DB.people.forEach(p => PX[p.id] = p);
+  POS = {}; DB.positions.forEach(p => POS[p.name] = p);
+}
+const now = () => Date.now() + (DB.offset || 0);
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'i' + Math.random().toString(36).slice(2) + Date.now());
+const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P = id => PX[id];
+const nm = id => P(id) ? P(id).name : '—';
+const kindOf = k => DB.kinds.find(x => x.kind === k) || {label:'SOS', icon:'🆘', unit:''};
+const dept = id => DB.departments.find(d => d.id === id) || {name:id || '—', icon:'🏢'};
+
+// =====================================================================
+// 2. Rules — the same as supabase/hpmone.sql
+// =====================================================================
+// path = the chain of bosses from the top down to the person (one_rebuild_paths)
+function rebuildPaths(){
+  index();
+  DB.people.forEach(p => p.path = null);
+  const kids = {};
+  DB.people.forEach(p => { if (p.reports_to) (kids[p.reports_to] = kids[p.reports_to] || []).push(p); });
+  const q = DB.people.filter(p => !p.reports_to);
+  q.forEach(p => p.path = [p.id]);
+  while (q.length){
+    const p = q.shift();
+    (kids[p.id] || []).forEach(c => { if (!c.path && !p.path.includes(c.id)){ c.path = p.path.concat(c.id); q.push(c); } });
+  }
+  return DB.people.filter(p => !p.path).length;     // people with a broken reporting line
+}
+const lvl = id => P(id) && POS[P(id).position] ? POS[P(id).position].level : 0;
+const hasPerm = (id, perm) => !!(P(id) && POS[P(id).position] && (POS[P(id).position].perms || []).includes(perm));
+const isAbove = (viewer, person) => !!(P(person) && P(person).path && P(person).path.includes(viewer)); // viewer is the person or above them
+const isAdmin = id => lvl(id) === 5 || hasPerm(id, 'hr');
+const canSee = (it, me) => isAbove(me, it.assignee) || isAbove(me, it.created_by) || it.approver === me || it.escalated_to === me;
+const teamOf = me => DB.people.filter(p => p.active && p.id !== me && isAbove(me, p.id));
+const peopleISee = me => DB.people.filter(p => isAbove(me, p.id) || isAbove(p.id, me) || isAdmin(me));
+const isLate = it => it.kind === 'task' && OPEN.includes(it.status) && it.due_at && it.due_at < now();
+const checker = (me, it) => me !== it.assignee && (it.created_by === me || isAbove(me, it.assignee));
+
+function log(item, actor, action, note){ DB.events.push({id:uid(), item, actor, action, note:note || null, at:now()}); }
+
+// one_route: who decides a request
+function route(person, kind, amount){
+  const k = DB.kinds.find(x => x.kind === kind);
+  if (!k) throw Error('Unknown request type');
+  if (k.approver_perm){
+    const c = DB.people.filter(p => p.active && p.id !== person && hasPerm(p.id, k.approver_perm))
+      .sort((a, b) => lvl(a.id) - lvl(b.id) || a.id.localeCompare(b.id));
+    return c[0] ? c[0].id : null;
+  }
+  const ch = P(person) && P(person).path;
+  if (!ch) return null;
+  for (let i = ch.length - 2; i >= 0; i--){            // nearest boss first
+    const a = ch[i], L = DB.limits.find(l => l.kind === kind && l.level === lvl(a));
+    if (L && (L.max == null || L.max >= (amount || 0)) && P(a).active) return a;
+  }
+  return null;
+}
+
+// one_create_task
+function createTask(o, me = ME){
+  if (!o.title || !o.title.trim()) throw Error('A task needs a title');
+  if (!isAbove(me, o.assignee)) throw Error('You can only give tasks to yourself or people in your team');
+  const a = P(o.assignee);
+  const it = {id:uid(), kind:'task', title:o.title.trim(), details:o.details || '', created_by:me, assignee:o.assignee,
+    approver:null, status:'open', priority:o.priority || 'normal', due_at:o.due_at || null, site:o.site || a.site,
+    department:a.department, checklist:(o.checklist || []).map(t => ({t, ok:false})), needs_photo:!!o.needs_photo,
+    proof:[], amount:null, rating:null, escalated_to:null, escalation_step:0, created_at:now(), updated_at:now(), done_at:null};
+  DB.items.push(it); log(it.id, me, 'created');
+  return it;
+}
+
+// which buttons a person gets on an item (one_act checks)
+function allowed(it, me = ME){
+  const a = new Set(['comment']);
+  const mine = it.assignee === me, chk = checker(me, it);
+  if (it.kind === 'task'){
+    if (mine && ['open','rework'].includes(it.status)) a.add('accept');
+    if (mine && ['open','accepted','rework'].includes(it.status)) a.add('start');
+    if (mine && it.status === 'progress'){ a.add('check'); a.add('submit'); }
+    if (chk && it.status === 'submitted'){ a.add('verify'); a.add('rework'); }
+    if ((chk || it.created_by === me) && !['done','cancelled'].includes(it.status)) a.add('reassign');
+  }
+  if (it.created_by === me && !['done','approved','rejected','cancelled'].includes(it.status)) a.add('cancel');
+  if (it.approver === me && it.status === 'pending') a.add('decide');
+  return a;
+}
+
+// one_act
+function act(id, action, note, pl = {}, me = ME){
+  const it = DB.items.find(x => x.id === id);
+  if (!it || !canSee(it, me)) throw Error('Item not found');
+  const ok = allowed(it, me);
+  if (action === 'decide' ? !ok.has('decide') : !ok.has(action)) throw Error('You cannot do that now');
+  if (action === 'accept') it.status = 'accepted';
+  else if (action === 'start') it.status = 'progress';
+  else if (action === 'check'){ it.checklist[pl.i].ok = pl.ok !== false; }
+  else if (action === 'submit'){
+    if (pl.proof) it.proof = it.proof.concat(pl.proof);
+    if (it.needs_photo && !it.proof.length) throw Error('This task needs a photo');
+    it.status = 'submitted';
+  }
+  else if (action === 'verify'){ it.status = 'done'; it.done_at = now(); it.rating = Math.min(5, Math.max(1, pl.rating || 5)); }
+  else if (action === 'rework'){ if (!note || !note.trim()) throw Error('Say what needs fixing'); it.status = 'rework'; }
+  else if (action === 'reassign'){
+    if (!pl.to || !isAbove(me, pl.to)) throw Error('Move it to someone in your team');
+    it.assignee = pl.to; it.status = 'open'; it.escalated_to = null; it.escalation_step = 0; it.department = P(pl.to).department;
+    note = note || ('to ' + nm(pl.to));
+  }
+  else if (action === 'cancel') it.status = 'cancelled';
+  else if (action === 'decide'){ it.status = pl.approve ? 'approved' : 'rejected'; it.done_at = now(); action = pl.approve ? (it.kind === 'sos' ? 'handled' : 'approved') : 'rejected'; }
+  else if (action === 'comment'){ if (!note || !note.trim()) throw Error('Empty comment'); }
+  it.updated_at = now();
+  log(id, me, action, note);
+  save();
+  return it.status;
+}
+
+// one_request
+function request(kind, title, amount, details, due, me = ME){
+  const appr = route(me, kind, amount);
+  if (!appr) throw Error('Nobody can approve this yet. Ask HR to set the approval limits.');
+  const k = kindOf(kind), p = P(me);
+  const it = {id:uid(), kind, title:(title || '').trim() || k.label, details:details || '', created_by:me, assignee:me, approver:appr,
+    status:'pending', priority:'normal', due_at:due || null, site:p.site, department:p.department, checklist:[], needs_photo:false,
+    proof:[], amount:amount == null || amount === '' ? null : +amount, rating:null, escalated_to:null, escalation_step:0,
+    created_at:now(), updated_at:now(), done_at:null};
+  DB.items.push(it); log(it.id, me, 'requested'); save();
+  return it;
+}
+
+// one_sos
+function sos(me = ME){
+  const boss = P(me).reports_to;
+  if (!boss) throw Error('You have no boss in the directory');
+  const p = P(me);
+  const it = {id:uid(), kind:'sos', title:'SOS', details:'', created_by:me, assignee:me, approver:boss, status:'pending',
+    priority:'urgent', due_at:now(), site:p.site, department:p.department, checklist:[], needs_photo:false, proof:[], amount:null,
+    rating:null, escalated_to:null, escalation_step:0, created_at:now(), updated_at:now(), done_at:null};
+  DB.items.push(it); log(it.id, me, 'sos'); save();
+  return it;
+}
+
+// one_escalate: late tasks climb the reporting line, never above max_level
+function escalate(){
+  const cfg = DB.settings.escalation || {steps_min:[0,15,45], max_level:4};
+  let n = 0;
+  DB.items.forEach(it => {
+    if (!isLate(it)) return;
+    const lateMin = (now() - it.due_at) / 60000;
+    const step = cfg.steps_min.filter(s => s <= lateMin).length;
+    const ch = P(it.assignee) && P(it.assignee).path;
+    if (step <= it.escalation_step || !ch) return;
+    let tgt = null;
+    for (let k = 1; k <= step; k++){
+      if (ch.length - k < 1) break;
+      const c = ch[ch.length - 1 - k];
+      if (tgt && lvl(c) > cfg.max_level) break;
+      tgt = c;
+    }
+    if (!tgt) return;
+    it.escalated_to = tgt; it.escalation_step = step; it.updated_at = now();
+    log(it.id, null, 'escalated', 'to ' + nm(tgt) + ' after ' + Math.round(lateMin) + ' min');
+    n++;
+  });
+  if (n) save();
+  return n;
+}
+
+// one_import_people: check every row first; save only if there is no error
+function importPeople(rows, dry, markLeft){
+  const errs = [], ids = new Set(), seen = new Set();
+  rows.forEach(r => ids.add(r.id));
+  rows.forEach((r, i) => {
+    if (!r.id || !r.name){ errs.push('Row ' + (i + 2) + ': id or name missing'); return; }
+    if (seen.has(r.id)) errs.push(r.id + ': the same id appears twice'); seen.add(r.id);
+    if (!POS[r.position]) errs.push(r.id + ': unknown position "' + (r.position || '') + '"');
+    if (r.department && !DB.departments.some(d => d.id === r.department)) errs.push(r.id + ': unknown department "' + r.department + '"');
+    if (r.site && !SITES[r.site]) errs.push(r.id + ': unknown site "' + r.site + '"');
+    if (r.reports_to && !ids.has(r.reports_to) && !P(r.reports_to)) errs.push(r.id + ': boss "' + r.reports_to + '" is not in the directory');
+  });
+  if (errs.length) return {ok:false, errors:errs};
+  const backup = JSON.stringify(DB.people);
+  let added = 0, updated = 0, left = 0;
+  rows.forEach(r => {
+    const rec = {id:r.id, name:r.name, position:r.position, department:r.department || POS[r.position].department, site:r.site || null,
+                 reports_to:r.reports_to || null, phone:r.phone || '', email:r.email || '', active:true, path:null};
+    if (P(r.id)){ Object.assign(P(r.id), rec); updated++; } else { DB.people.push(rec); added++; }
+  });
+  if (markLeft) DB.people.forEach(p => { if (p.active && !ids.has(p.id) && p.id !== ME){ p.active = false; left++; } });
+  rebuildPaths();
+  const broken = DB.people.filter(p => !p.path && p.active).map(p => p.id).sort((a, b) => ids.has(b) - ids.has(a)).slice(0, 10);
+  if (broken.length || dry){
+    DB.people = JSON.parse(backup); rebuildPaths();
+    if (broken.length) return {ok:false, errors:['Reporting line goes round in a loop for: ' + broken.join(', ')]};
+    return {ok:true, dry_run:true, added, updated, left};
+  }
+  save();
+  return {ok:true, dry_run:false, added, updated, left};
+}
+
+// =====================================================================
+// 3. Sample work for the demo (made relative to "now")
+// =====================================================================
+function seed(){
+  let r = 7; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  const t0 = Date.now(), H = 3600e3, M = 60e3;
+  const mk = (by, to, title, dueIn, o = {}) => {
+    const it = createTask(Object.assign({title, assignee:to, due_at:t0 + dueIn}, o), by);
+    it.created_at = t0 - 8 * H; DB.events[DB.events.length - 1].at = it.created_at;
+    return it;
+  };
+  const finish = (it, rating, late) => {
+    it.status = 'done'; it.rating = rating; it.done_at = it.due_at + (late ? 25 * M : -20 * M);
+    if (it.needs_photo) it.proof = [{url:samplePhoto(it.title), at:it.done_at - 5 * M}];
+    it.checklist.forEach(c => c.ok = true);
+    log(it.id, it.assignee, 'submit'); log(it.id, P(it.assignee).reports_to, 'verify');
+    DB.events.slice(-2).forEach((e, i) => e.at = it.done_at - (1 - i) * 10 * M);
+  };
+  const rounds = [['🚽 Toilets round', ['Floor','Sinks','Refill soap & paper']], ['🧽 Lobby floor', ['Sweep','Mop','Wet-floor sign']],
+                  ['🪟 Glass doors', ['Inside','Outside']], ['🗑️ Empty bins', ['All floors','Wash bins']]];
+  DB.people.filter(p => p.position === 'Cleaner').forEach((c, i) => {
+    const tl = c.reports_to, a = rounds[i % 4], b = rounds[(i + 1) % 4];
+    const done = mk(tl, c.id, a[0] + ' — morning', -3 * H, {checklist:a[1], needs_photo:true});
+    finish(done, rnd() < .7 ? 5 : 4, rnd() < .12);
+    const x = rnd();
+    const next = mk(tl, c.id, b[0] + ' — midday', x < .18 ? -25 * M : (x < .3 ? -50 * M : 30 * M + rnd() * 3 * H), {checklist:b[1], needs_photo:true});
+    if (x > .55 && x < .75){ next.status = 'submitted'; next.proof = [{url:samplePhoto(next.title), at:t0 - 10 * M}]; next.checklist.forEach(c => c.ok = true); }
+    else if (x >= .75 && x < .85) next.status = 'progress';
+    mk(tl, c.id, a[0] + ' — afternoon', 4 * H + rnd() * 2 * H, {checklist:a[1], needs_photo:true});
+  });
+  DB.people.filter(p => p.position === 'Team Leader').forEach(t => {
+    const d = mk(t.reports_to, t.id, '📋 Morning roll call at ' + SITES[t.site], -4 * H); finish(d, 5);
+    mk(t.reports_to, t.id, '🔍 Spot-check 3 zones at ' + SITES[t.site], 2 * H, {needs_photo:true});
+  });
+  DB.people.filter(p => p.position === 'Site Supervisor').forEach(s => {
+    mk('HPM010', s.id, '📦 Count cleaning stock at ' + SITES[s.site], 26 * H, {checklist:['Chemicals','Paper','Bags']});
+  });
+  const drivers = DB.people.filter(p => p.position === 'Driver');
+  ['🚐 Airport pick-up, guests', '🚐 Staff shuttle 17:00', '📦 Deliver supplies to Tower B', '🚐 Director to ministry'].forEach((t, i) => {
+    const it = mk('HPM111', drivers[i].id, t, (i - 1) * 2 * H);
+    if (i === 0) finish(it, 5);
+  });
+  mk('HPM121', 'HPM401', '📐 Shop drawings, Tower B level 5', 30 * H, {checklist:['Grid & levels','Rebar schedule','Check with lead']}).status = 'progress';
+  mk('HPM121', 'HPM402', '🧮 Quantity take-off, canteen roof', 50 * H);
+  mk('HPM121', 'HPM122', '🔧 Fix water pump at Warehouse', -20 * M, {needs_photo:true, priority:'urgent'});
+  mk('HPM122', 'HPM404', '✏️ Update as-built plan, Clinic', 6 * H);
+  mk('HPM131', 'HPM301', '🗂️ Update leave records for November', 5 * H);
+  mk('HPM131', 'HPM701', '🛡️ Night patrol log, Head Office', 10 * H, {needs_photo:true});
+  mk('HPM141', 'HPM311', '💵 Check payroll before month end', 28 * H, {checklist:['Overtime','Advances','Deductions']});
+  mk('HPM001', 'HPM010', '📊 Pilot report for the board', 3 * 24 * H, {priority:'high'});
+  mk('HPM001', 'HPM014', '💵 Budget for HPM One (Supabase + phones)', 2 * 24 * H);
+  // requests waiting for a decision
+  const req = (me, kind, title, amount, ago) => { const it = request(kind, title, amount, '', null, me); it.created_at = DB.events[DB.events.length - 1].at = t0 - ago * H; };
+  req('HPM101', 'purchase', 'Floor scrubbing machine', 850, 5);
+  req('HPM401', 'leave', 'Family wedding, 2 days', 2, 20);
+  req('HPM603', 'vehicle', 'Van to Tower B, Monday 8:00', null, 2);
+  req('HPM201', 'overtime', 'Weekend deep clean, Canteen', 6, 3);
+  req('HPM505', 'advance', 'Salary advance', 100, 26);
+  req('HPM102', 'purchase', 'Mops and buckets', 120, 1);
+  DB.items.forEach(it => it.updated_at = it.created_at);
+  escalate();
+}
+// a made-up "photo" (drawn, not a real picture) for sample proof
+function samplePhoto(seedText){
+  const c = document.createElement('canvas'); c.width = c.height = 160;
+  const g = c.getContext('2d'); let s = 0; for (const ch of seedText) s += ch.charCodeAt(0);
+  g.fillStyle = 'hsl(' + (s % 360) + ',35%,82%)'; g.fillRect(0, 0, 160, 160);
+  g.fillStyle = 'hsl(' + (s % 360) + ',30%,62%)'; for (let i = 0; i < 6; i++) g.fillRect(0, i * 28 + 10, 160, 10);
+  g.font = '64px serif'; g.textAlign = 'center'; g.fillText([...seedText][0] || '📷', 80, 104);
+  return c.toDataURL('image/jpeg', .6);
+}
+
+// =====================================================================
+// 4. Screens
+// =====================================================================
+const fmtT = t => t ? new Intl.DateTimeFormat('en-GB', {timeZone:TZ, hour:'2-digit', minute:'2-digit'}).format(t) : '';
+const dayKey = t => new Intl.DateTimeFormat('en-CA', {timeZone:TZ}).format(t);
+const fmtDue = t => {
+  if (!t) return 'no due time';
+  const d = dayKey(t), td = dayKey(now()), tm = dayKey(now() + 864e5), ys = dayKey(now() - 864e5);
+  const day = d === td ? 'today' : d === tm ? 'tomorrow' : d === ys ? 'yesterday' : new Intl.DateTimeFormat('en-GB', {timeZone:TZ, day:'numeric', month:'short'}).format(t);
+  return day + ' ' + fmtT(t);
+};
+const ago = t => { const m = Math.round((now() - t) / 60000); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+const lvBadge = id => '<span class="lv lv' + lvl(id) + '">L' + lvl(id) + '</span>';
+const STATUS = {open:'New', accepted:'Accepted', progress:'Doing', submitted:'To check', done:'Done ✓', rework:'Fix it', cancelled:'Cancelled', pending:'Waiting', approved:'Approved', rejected:'Rejected'};
+const chip = it => isLate(it) ? '<span class="chip late">LATE ' + Math.round((now() - it.due_at) / 60000) + ' min</span>' : '<span class="chip st-' + it.status + '">' + STATUS[it.status] + '</span>';
+// a task title may start with an emoji: show it as the icon and leave it out of the text
+const LEAD = /^\s*(\p{Extended_Pictographic}\uFE0F?)\s*/u;
+const itemIcon = it => it.kind === 'task' ? ((it.title.match(LEAD) || [])[1] || '📌') : kindOf(it.kind).icon;
+const plain = t => t.replace(LEAD, '');
+
+function itemRow(it){
+  const who = it.kind === 'task' ? '👤 ' + h(nm(it.assignee)) + (it.created_by !== it.assignee ? ' · from ' + h(nm(it.created_by)) : '')
+    : '🙋 ' + h(nm(it.assignee)) + ' → ' + h(nm(it.approver)) + (it.amount != null ? ' · ' + money(it) : '');
+  return '<div class="it" onclick="openItem(\'' + it.id + '\')"><div class="ic">' + itemIcon(it) + '</div><div class="sp"><div class="t">' + h(plain(it.title)) +
+    (it.priority === 'urgent' || it.priority === 'high' ? ' <span class="chip st-rework">' + it.priority + '</span>' : '') +
+    '</div><div class="s">' + who + ' · ' + (it.kind === 'task' ? 'due ' + fmtDue(it.due_at) : ago(it.created_at)) +
+    (it.escalated_to ? ' · ⏫ ' + h(nm(it.escalated_to)) : '') + '</div></div>' + chip(it) + '</div>';
+}
+const money = it => { const u = kindOf(it.kind).unit; return u === 'USD' ? '$' + (+it.amount).toLocaleString() : it.amount + ' ' + (u || ''); };
+const listOf = (items, empty) => items.length ? '<div class="list">' + items.map(itemRow).join('') + '</div>' : '<div class="empty">' + empty + '</div>';
+const byDue = (a, b) => (isLate(b) - isLate(a)) || ((a.due_at || 9e15) - (b.due_at || 9e15));
+
+// things that need this person now (also the bell)
+function attention(me = ME){
+  const out = [];
+  DB.items.forEach(it => {
+    if (it.kind === 'sos' && it.approver === me && it.status === 'pending') out.push({p:0, icon:'🆘', text:'<b>' + h(nm(it.assignee)) + '</b> needs help now', it});
+    else if (it.approver === me && it.status === 'pending') out.push({p:2, icon:'✋', text:'Decide: <b>' + h(it.title) + '</b> from ' + h(nm(it.assignee)) + (it.amount != null ? ' (' + money(it) + ')' : ''), it});
+    else if (it.escalated_to === me && isLate(it)) out.push({p:1, icon:'⏰', text:'Late: <b>' + h(it.title) + '</b> (' + h(nm(it.assignee)) + ')', it});
+    else if (it.status === 'submitted' && checker(me, it) && (it.created_by === me || P(it.assignee).reports_to === me)) out.push({p:3, icon:'🔎', text:'Check: <b>' + h(it.title) + '</b> by ' + h(nm(it.assignee)), it});
+    else if (it.assignee === me && it.status === 'rework') out.push({p:1, icon:'↩️', text:'Fix: <b>' + h(it.title) + '</b>', it});
+    else if (it.assignee === me && it.kind === 'task' && it.status === 'open') out.push({p:4, icon:'📥', text:'New task: <b>' + h(it.title) + '</b>', it});
+    else if (it.assignee === me && ['approved','rejected'].includes(it.status) && it.kind !== 'sos' && now() - it.done_at < 864e5) out.push({p:5, icon:it.status === 'approved' ? '👍' : '👎', text:h(it.title) + ' was <b>' + it.status + '</b>', it});
+  });
+  return out.sort((a, b) => a.p - b.p);
+}
+
+function navFor(me){
+  if (lvl(me) === 0) return [['pic','🏠','My jobs']];
+  const n = [['myday','☀️','My Day'], ['tasks','✅','Tasks'], ['requests','✋','Requests']];
+  if (lvl(me) >= 2) n.push(['team','👥','Team']);
+  if (lvl(me) >= 3) n.push(['reports','📊','Reports']);
+  if (isAdmin(me)) n.push(['directory','🗂️','Directory'], ['settings','⚙️','Settings']);
+  return n;
+}
+
+function render(){
+  escalate();
+  const nav = navFor(ME);
+  if (!nav.some(n => n[0] === VIEW)) VIEW = nav[0][0];
+  const p = P(ME);
+  document.getElementById('nav').innerHTML = '<div class="who"><b>' + h(p.name) + '</b>' + lvBadge(ME) + ' ' + h(p.position) + '<br>' + h(dept(p.department).name) + (p.site ? ' · ' + h(SITES[p.site]) : '') + '</div>' +
+    nav.map(n => '<button class="' + (VIEW === n[0] ? 'on' : '') + '" onclick="go(\'' + n[0] + '\')"><span class="ni">' + n[1] + '</span><span>' + n[2] + '</span></button>').join('');
+  const notes = attention();
+  document.getElementById('bellN').textContent = notes.length;
+  document.getElementById('bellN').style.display = notes.length ? '' : 'none';
+  document.getElementById('notes').innerHTML = notes.length ? notes.slice(0, 30).map(n => '<div class="note" onclick="toggleNotes();openItem(\'' + n.it.id + '\')"><span>' + n.icon + '</span><span>' + n.text + '<div class="mut">' + ago(n.it.updated_at) + '</div></span></div>').join('') : '<div class="note">Nothing waiting for you 🎉</div>';
+  document.getElementById('clock').textContent = new Intl.DateTimeFormat('en-GB', {timeZone:TZ, weekday:'short', hour:'2-digit', minute:'2-digit'}).format(now());
+  const v = {myday:vMyDay, tasks:vTasks, requests:vRequests, team:vTeam, reports:vReports, directory:vDirectory, settings:vSettings, pic:vPicture}[VIEW];
+  document.getElementById('main').innerHTML = v();
+  if (OPENED) drawItem();
+}
+
+function fillPicker(){
+  const groups = {};
+  DB.people.filter(p => p.active).forEach(p => (groups[lvl(p.id)] = groups[lvl(p.id)] || []).push(p));
+  const names = {5:'L5 · Director', 4:'L4 · Managers', 3:'L3 · Supervisors & leads', 2:'L2 · Team leaders', 1:'L1 · Staff', 0:'L0 · Field staff (picture app)'};
+  document.getElementById('viewas').innerHTML = [5,4,3,2,1,0].filter(l => groups[l]).map(l => '<optgroup label="' + names[l] + '">' +
+    groups[l].map(p => '<option value="' + p.id + '"' + (p.id === ME ? ' selected' : '') + '>' + h(p.name) + ' — ' + h(p.position) + '</option>').join('') + '</optgroup>').join('');
+}
+
+// ---------- My Day ----------
+function vMyDay(){
+  const me = ME, p = P(me), mine = DB.items.filter(it => it.kind === 'task' && it.assignee === me);
+  const today = mine.filter(it => OPEN.includes(it.status) || it.status === 'submitted').sort(byDue);
+  const att = DB.att[me];
+  const team = teamOf(me), tItems = DB.items.filter(it => it.kind === 'task' && team.some(t => t.id === it.assignee));
+  const notes = attention();
+  const hour = +new Intl.DateTimeFormat('en-GB', {timeZone:TZ, hour:'numeric', hour12:false}).format(now());
+  return '<div class="row"><h2>' + (hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening') + ', ' + h(p.name.split(' ').slice(-1)[0]) + '</h2><div class="sp"></div>' +
+    (att && att.in && !att.out ? '<span class="mut">🟢 In since ' + fmtT(att.in) + '</span> <button class="btn ghost sm" onclick="clock(\'out\')">Clock out</button>'
+      : '<button class="btn ok" onclick="clock(\'in\')">👆 Clock in</button>') + '</div>' +
+    '<div class="grid g4" style="margin-bottom:14px">' +
+      kpi(today.length, 'My open tasks') + kpi(today.filter(isLate).length, 'Mine late', 'red') +
+      (team.length ? kpi(tItems.filter(isLate).length, 'Late in my team', 'red') + kpi(tItems.filter(it => it.status === 'done' && dayKey(it.done_at) === dayKey(now())).length, 'Team done today', 'green') : '') +
+      kpi(DB.items.filter(it => it.approver === me && it.status === 'pending').length, 'Waiting for my OK', 'gold') +
+    '</div><div class="grid g2"><div><h3>Needs you now</h3>' +
+    (notes.length ? '<div class="list">' + notes.slice(0, 8).map(n => '<div class="it" onclick="openItem(\'' + n.it.id + '\')"><div class="ic">' + n.icon + '</div><div class="sp">' + n.text + '<div class="s">' + ago(n.it.updated_at) + '</div></div></div>').join('') + '</div>' : '<div class="empty">Nothing waiting 🎉</div>') +
+    '</div><div><div class="row"><h3>My tasks</h3><div class="sp"></div><button class="btn sm gold" onclick="newTask()">+ New task</button></div>' + listOf(today, 'No open tasks') + '</div></div>';
+}
+const kpi = (n, label, cls = '') => '<div class="kpi ' + cls + '"><b>' + n + '</b><span>' + label + '</span></div>';
+
+// ---------- Tasks ----------
+function vTasks(){
+  const me = ME, tasks = DB.items.filter(it => it.kind === 'task' && canSee(it, me));
+  const sets = {
+    mine:['Mine', tasks.filter(it => it.assignee === me && it.status !== 'cancelled')],
+    gave:['I gave', tasks.filter(it => it.created_by === me && it.assignee !== me)],
+    team:['My team', tasks.filter(it => it.assignee !== me && isAbove(me, it.assignee))],
+    late:['Late', tasks.filter(isLate)],
+    verify:['To check', tasks.filter(it => it.status === 'submitted' && checker(me, it))],
+  };
+  if (lvl(me) < 2) delete sets.team;
+  if (!sets[TAB]) TAB = 'mine';
+  const q = (document.getElementById('q') || {}).value || '';
+  let list = sets[TAB][1].filter(it => !q || (it.title + nm(it.assignee)).toLowerCase().includes(q.toLowerCase()));
+  const doneLast = (a, b) => (['done','cancelled'].includes(a.status) - ['done','cancelled'].includes(b.status)) || byDue(a, b);
+  list = list.sort(doneLast).slice(0, 150);
+  return '<div class="row"><h2>Tasks</h2><div class="sp"></div><button class="btn gold" onclick="newTask()">+ New task</button></div>' +
+    '<div class="tabs">' + Object.entries(sets).map(([k, v]) => '<button class="' + (TAB === k ? 'on' : '') + '" onclick="TAB=\'' + k + '\';render()">' + v[0] + '<i>' + v[1].filter(it => !['done','cancelled'].includes(it.status)).length + '</i></button>').join('') + '</div>' +
+    '<input id="q" placeholder="🔍 Search task or person" value="' + h(q) + '" oninput="clearTimeout(window._qt);window._qt=setTimeout(()=>{render();const e=document.getElementById(\'q\');e.focus();e.setSelectionRange(e.value.length,e.value.length)},250)" style="margin-bottom:10px">' +
+    listOf(list, 'Nothing here');
+}
+
+// ---------- Requests ----------
+function vRequests(){
+  const me = ME;
+  const mine = DB.items.filter(it => it.kind !== 'task' && it.kind !== 'sos' && it.assignee === me).sort((a, b) => b.created_at - a.created_at);
+  const forMe = DB.items.filter(it => it.kind !== 'task' && it.approver === me).sort((a, b) => (b.status === 'pending') - (a.status === 'pending') || b.created_at - a.created_at);
+  return '<h2>Requests</h2><div class="grid g2"><div><h3>Ask for something</h3><div class="grid g4" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">' +
+    DB.kinds.map(k => '<button class="kpi" style="text-align:center;cursor:pointer" onclick="newRequest(\'' + k.kind + '\')"><b style="font-size:34px">' + k.icon + '</b><span>' + h(k.label) + '</span></button>').join('') +
+    '</div><h3 style="margin-top:18px">My requests</h3>' + listOf(mine, 'You have not asked for anything yet') +
+    '</div><div><h3>Waiting for my decision</h3>' +
+    (forMe.length ? '<div class="list">' + forMe.map(it => it.status === 'pending' ? '<div class="it"><div class="ic">' + kindOf(it.kind).icon + '</div><div class="sp" onclick="openItem(\'' + it.id + '\')"><div class="t">' + h(it.title) + '</div><div class="s">' + h(nm(it.assignee)) + ' · ' + h(P(it.assignee).position) + (it.amount != null ? ' · <b>' + money(it) + '</b>' : '') + ' · ' + ago(it.created_at) + '</div></div>' +
+      '<button class="btn ok sm" onclick="decide(\'' + it.id + '\',true)">' + (it.kind === 'sos' ? "I'm on it" : 'Approve') + '</button>' + (it.kind === 'sos' ? '' : '<button class="btn bad sm" onclick="decide(\'' + it.id + '\',false)">Reject</button>') + '</div>' : itemRow(it)).join('') + '</div>' : '<div class="empty">Nothing to decide</div>') +
+    '<p class="mut">Requests go to the nearest boss whose approval limit covers the amount (set in Settings). Vehicle requests go to the Dispatcher.</p></div></div>';
+}
+
+// ---------- Team (level 2+) ----------
+function vTeam(){
+  const me = ME, team = teamOf(me);
+  const direct = team.filter(p => p.reports_to === me);
+  const stats = id => {
+    const its = DB.items.filter(it => it.kind === 'task' && it.assignee === id);
+    const rated = its.filter(it => it.rating);
+    return {open:its.filter(it => OPEN.includes(it.status)).length, late:its.filter(isLate).length,
+            done:its.filter(it => it.status === 'done' && dayKey(it.done_at) === dayKey(now())).length,
+            star:rated.length ? (rated.reduce((s, it) => s + it.rating, 0) / rated.length).toFixed(1) : '—'};
+  };
+  const row = p => { const s = stats(p.id), a = DB.att[p.id];
+    return '<tr><td>' + lvBadge(p.id) + ' <b>' + h(p.name) + '</b><div class="mut">' + h(p.position) + (p.reports_to !== me ? ' · under ' + h(nm(p.reports_to)) : '') + '</div></td><td>' + h(SITES[p.site] || '') + '</td>' +
+      '<td>' + (a && a.in && !a.out ? '🟢 ' + fmtT(a.in) : '⚪') + '</td><td>' + s.open + '</td><td>' + (s.late ? '<span class="chip late">' + s.late + '</span>' : '0') + '</td><td>' + s.done + '</td><td>⭐ ' + s.star + '</td>' +
+      '<td class="row" style="flex-wrap:nowrap">' + (a && a.in && !a.out ? '' : '<button class="btn ghost sm" onclick="rollCall(\'' + p.id + '\')">✔ Here</button>') + '<button class="btn sm" onclick="newTask(\'' + p.id + '\')">+ Task</button></td></tr>'; };
+  const all = (window._teamAll || direct.length === 0) ? team : direct;
+  const inNow = team.filter(p => DB.att[p.id] && DB.att[p.id].in && !DB.att[p.id].out).length;
+  return '<div class="row"><h2>My team</h2><div class="sp"></div><span class="mut">' + inNow + ' of ' + team.length + ' clocked in</span>' +
+    '<div class="tabs" style="margin:0"><button class="' + (window._teamAll ? '' : 'on') + '" onclick="window._teamAll=false;render()">Report to me (' + direct.length + ')</button><button class="' + (window._teamAll ? 'on' : '') + '" onclick="window._teamAll=true;render()">Everyone below me (' + team.length + ')</button></div></div>' +
+    '<div class="tbl"><table><tr><th>Person</th><th>Site</th><th>In</th><th>Open</th><th>Late</th><th>Done today</th><th>Rating</th><th></th></tr>' + all.map(row).join('') + '</table></div>';
+}
+
+// ---------- Reports (level 3+) ----------
+function scopeStats(ids){
+  const set = new Set(ids), its = DB.items.filter(it => it.kind === 'task' && set.has(it.assignee));
+  const done = its.filter(it => it.status === 'done');
+  const onTime = done.filter(it => !it.due_at || it.done_at <= it.due_at).length;
+  const photo = done.filter(it => it.needs_photo), photoOk = photo.filter(it => it.proof.length).length;
+  return {total:its.length, open:its.filter(it => OPEN.includes(it.status)).length, late:its.filter(isLate).length,
+    check:its.filter(it => it.status === 'submitted').length, done:done.length,
+    onTime:done.length ? Math.round(onTime / done.length * 100) : null, photo:photo.length ? Math.round(photoOk / photo.length * 100) : null};
+}
+function vReports(){
+  const me = ME, team = teamOf(me).map(p => p.id), s = scopeStats(team);
+  const reqs = DB.items.filter(it => !['task','sos'].includes(it.kind) && (isAbove(me, it.assignee) || it.approver === me));
+  const pend = reqs.filter(it => it.status === 'pending');
+  const ageH = pend.length ? Math.round(pend.reduce((a, it) => a + (now() - it.created_at), 0) / pend.length / 36e5) : 0;
+  // groups: by department for the Director, otherwise by each direct report's whole team
+  const groups = lvl(me) === 5
+    ? DB.departments.filter(d => d.id !== 'EXE').map(d => [d.icon + ' ' + d.name, DB.people.filter(p => p.department === d.id && p.active).map(p => p.id)])
+    : teamOf(me).filter(p => p.reports_to === me).map(p => [p.name + ' · ' + p.position, DB.people.filter(x => isAbove(p.id, x.id)).map(x => x.id)]);
+  const late = DB.items.filter(it => isLate(it) && team.includes(it.assignee)).sort(byDue);
+  const pct = v => v == null ? '—' : v + '%';
+  return '<div class="row"><h2>Reports · ' + (lvl(me) === 5 ? 'whole company' : h(dept(P(me).department).name) + ', your part') + '</h2><div class="sp"></div><button class="btn ghost sm" onclick="exportItems()">⬇ Export tasks (CSV)</button></div>' +
+    '<div class="grid g4" style="margin-bottom:14px">' + kpi(pct(s.onTime), 'Done on time (target ≥ 90%)', s.onTime >= 90 ? 'green' : 'red') + kpi(pct(s.photo), 'Photo proof (target ≥ 95%)', s.photo >= 95 ? 'green' : 'red') +
+      kpi(s.open, 'Open tasks') + kpi(s.late, 'Late now', 'red') + kpi(s.check, 'Waiting to be checked', 'gold') + kpi(pend.length + (pend.length ? ' · ' + ageH + ' h' : ''), 'Requests pending · avg age (target < 24 h)', ageH < 24 ? '' : 'red') + '</div>' +
+    '<div class="grid g2"><div class="card"><h3>' + (lvl(me) === 5 ? 'By department' : 'By team') + '</h3><table><tr><th></th><th>On time</th><th>Open</th><th>Late</th></tr>' +
+    groups.map(([label, ids]) => { const g = scopeStats(ids); return '<tr><td>' + h(label) + '<div class="mut">' + ids.length + ' people</div></td><td><div class="bar"><i style="width:' + (g.onTime || 0) + '%;background:' + ((g.onTime || 0) >= 90 ? 'var(--ok)' : 'var(--warn)') + '"></i></div><span class="mut">' + pct(g.onTime) + '</span></td><td>' + g.open + '</td><td>' + (g.late ? '<span class="chip late">' + g.late + '</span>' : 0) + '</td></tr>'; }).join('') +
+    '</table></div><div><h3>Late right now</h3>' + listOf(late.slice(0, 12), 'Nothing late 🎉') + '</div></div>';
+}
+
+// ---------- Directory (Director and HR) ----------
+function vDirectory(){
+  const tabs = '<div class="tabs"><button class="' + (DIRTAB === 'tree' ? 'on' : '') + '" onclick="DIRTAB=\'tree\';render()">Org chart</button><button class="' + (DIRTAB === 'table' ? 'on' : '') + '" onclick="DIRTAB=\'table\';render()">Everyone</button><button class="' + (DIRTAB === 'import' ? 'on' : '') + '" onclick="DIRTAB=\'import\';render()">Import / export</button></div>';
+  let body = '';
+  if (DIRTAB === 'tree'){
+    const kids = {}; DB.people.filter(p => p.active).forEach(p => (kids[p.reports_to || ''] = kids[p.reports_to || ''] || []).push(p));
+    const count = id => (kids[id] || []).reduce((n, k) => n + 1 + count(k.id), 0);
+    const node = (p, d) => { const k = kids[p.id] || [];
+      const line = lvBadge(p.id) + ' <b>' + h(p.name) + '</b> · ' + h(p.position) + (p.site ? ' · ' + h(SITES[p.site]) : '') + (k.length ? ' <span class="mut">(' + count(p.id) + ' below)</span>' : '') + ' <button class="btn ghost sm" onclick="event.preventDefault();editPerson(\'' + p.id + '\')">Edit</button>';
+      return k.length ? '<details' + (d < 2 ? ' open' : '') + '><summary>' + line + '</summary>' + k.map(c => node(c, d + 1)).join('') + '</details>' : '<div style="margin-left:18px;padding:3px 0">' + line + '</div>'; };
+    const broken = DB.people.filter(p => p.active && !p.path);
+    body = (broken.length ? '<div class="err">⚠️ ' + broken.length + ' people are not connected to the top boss: ' + broken.map(p => h(p.name)).join(', ') + '</div>' : '') + '<div class="card tree">' + (kids[''] || []).map(p => node(p, 0)).join('') + '</div>';
+  } else if (DIRTAB === 'table'){
+    body = '<div class="tbl"><table><tr><th>ID</th><th>Name</th><th>Position</th><th>Department</th><th>Site</th><th>Reports to</th><th></th></tr>' +
+      DB.people.map(p => '<tr style="' + (p.active ? '' : 'opacity:.45') + '"><td>' + p.id + '</td><td>' + h(p.name) + (p.active ? '' : ' (left)') + '</td><td>' + lvBadge(p.id) + ' ' + h(p.position) + '</td><td>' + h(dept(p.department).name) + '</td><td>' + h(SITES[p.site] || '') + '</td><td>' + h(nm(p.reports_to)) + '</td><td><button class="btn ghost sm" onclick="editPerson(\'' + p.id + '\')">Edit</button></td></tr>').join('') + '</table></div>';
+  } else {
+    body = '<div class="grid g2"><div class="card"><h3>1. Get the template</h3><p class="mut">One row per person. Columns: <b>id, name, position, department, site, reports_to, phone, email</b>. "position" must match a position in Settings. "reports_to" is the id of their boss (empty only for the Director).</p>' +
+      '<div class="row"><button class="btn ghost sm" onclick="downloadCSV(true)">⬇ Empty template</button><button class="btn ghost sm" onclick="downloadCSV(false)">⬇ Current directory</button></div>' +
+      '<h3 style="margin-top:16px">2. Paste or choose the file</h3><input type="file" accept=".csv,text/csv" onchange="readCSVFile(this)"><textarea id="csv" placeholder="id,name,position,department,site,reports_to,phone,email" style="min-height:140px;margin-top:8px;font-family:monospace;font-size:12px">' + h(IMPORT ? IMPORT.text : '') + '</textarea>' +
+      '<label><input type="checkbox" id="markLeft" style="width:auto"> People missing from the file have left HPM</label>' +
+      '<div class="row" style="margin-top:10px"><button class="btn" onclick="checkImport()">Check the file</button></div></div>' +
+      '<div class="card"><h3>3. Result</h3>' + (IMPORT && IMPORT.res ? (IMPORT.res.ok ? '<div class="good">✅ The file is OK: ' + IMPORT.res.added + ' new, ' + IMPORT.res.updated + ' updated' + (IMPORT.res.left ? ', ' + IMPORT.res.left + ' marked as left' : '') + '.</div><button class="btn ok" style="margin-top:10px" onclick="applyImport()">Save to the directory</button>'
+        : '<div class="err"><b>Nothing was saved. Fix these rows and check again:</b><ul>' + IMPORT.res.errors.map(e => '<li>' + h(e) + '</li>').join('') + '</ul></div>') : '<p class="mut">Nothing is saved until the whole file passes the check.</p>') + '</div></div>';
+  }
+  return '<div class="row"><h2>Staff directory</h2><div class="sp"></div><span class="mut">' + DB.people.filter(p => p.active).length + ' active people</span></div>' + tabs + body;
+}
+
+// ---------- Settings (Director and HR) ----------
+function vSettings(){
+  const levels = [1,2,3,4,5];
+  const esc = DB.settings.escalation;
+  return '<h2>Settings</h2><div class="grid g2"><div class="card"><h3>Positions and levels</h3><p class="mut">The level decides what each person sees. Extra roles: hr = can edit the directory, dispatcher = gets vehicle requests.</p><table><tr><th>Position</th><th>Level</th><th>Dept</th><th>Extra roles</th></tr>' +
+    DB.positions.slice().sort((a, b) => b.level - a.level).map((p, i) => '<tr><td>' + h(p.name) + '<div class="mut">' + DB.people.filter(x => x.position === p.name && x.active).length + ' people</div></td><td><select onchange="setPos(\'' + h(p.name) + '\',\'level\',+this.value)">' + [0,1,2,3,4,5].map(l => '<option' + (l === p.level ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></td><td>' + h(p.department) + '</td><td><input value="' + h((p.perms || []).join(', ')) + '" onchange="setPos(\'' + h(p.name) + '\',\'perms\',this.value)"></td></tr>').join('') +
+    '</table></div><div><div class="card"><h3>Approval limits</h3><p class="mut">The most each level can approve alone. Empty = cannot approve. * = no limit.</p><table><tr><th></th>' + levels.map(l => '<th>L' + l + '</th>').join('') + '</tr>' +
+    DB.kinds.map(k => '<tr><td>' + k.icon + ' ' + h(k.label) + '<div class="mut">' + h(k.unit || '') + (k.approver_perm ? ' · goes to ' + k.approver_perm : '') + '</div></td>' + levels.map(l => { const L = DB.limits.find(x => x.kind === k.kind && x.level === l);
+      return '<td><input style="width:64px;padding:5px" ' + (k.approver_perm ? 'disabled' : '') + ' value="' + (L ? (L.max == null ? '*' : L.max) : '') + '" onchange="setLimit(\'' + k.kind + '\',' + l + ',this.value)"></td>'; }).join('') + '</tr>').join('') + '</table></div>' +
+    '<div class="card" style="margin-top:14px"><h3>Late tasks go up the line</h3><label>Minutes late for step 1, 2, 3 (boss, boss\'s boss, one more)</label><input value="' + esc.steps_min.join(', ') + '" onchange="setEsc(this.value,null)"><label>Never send above level</label><select onchange="setEsc(null,+this.value)">' + [2,3,4,5].map(l => '<option' + (l === esc.max_level ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>' +
+    '<div class="card" style="margin-top:14px"><h3>Demo</h3><p class="mut">Start again with the sample people and sample tasks.</p><button class="btn bad" onclick="if(confirm(\'Reset the demo?\')){localStorage.removeItem(KEY);location.reload()}">Reset demo data</button></div></div></div>';
+}
+
+// ---------- Level 0: picture screen (no reading needed) ----------
+// Khmer captions are DRAFTS: they need checking by a native speaker.
+const SAY = {
+  clockin:['ចូលធ្វើការ','Clock in'], hello:['សួស្តី','Hello'], start:['ចាប់ផ្តើម','Start'], photo:['ថតរូប','Take a photo'],
+  done:['រួចរាល់','Done'], great:['ល្អណាស់','Well done'], fix:['សូមកែម្តងទៀត','Please fix it'], help:['ជំនួយ','Help is coming'], home:['ទៅផ្ទះ','Go home'], wait:['រង់ចាំពិនិត្យ','Waiting for check'],
+};
+const cap = k => '<small>' + SAY[k][0] + ' · ' + SAY[k][1] + '</small>';
+function tone(kind){
+  try {
+    const A = window._ac = window._ac || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = {ok:[660, 880], bad:[300, 220], tap:[520]}[kind] || [520];
+    notes.forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; o.connect(g); g.connect(A.destination);
+      g.gain.setValueAtTime(.15, A.currentTime + i * .13); g.gain.exponentialRampToValueAtTime(.001, A.currentTime + i * .13 + .25); o.start(A.currentTime + i * .13); o.stop(A.currentTime + i * .13 + .26); });
+  } catch(e){}
+}
+function say(k){
+  tone(k === 'fix' ? 'bad' : 'ok');
+  try { const u = new SpeechSynthesisUtterance(SAY[k][1]); u.lang = 'en'; const v = speechSynthesis.getVoices().find(v => /^km/.test(v.lang));
+        if (v){ u.voice = v; u.text = SAY[k][0]; u.lang = v.lang; } speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){}
+}
+function vPicture(){
+  const me = ME, p = P(me), att = DB.att[me], ini = p.name.split(' ').map(w => w[0]).join('').slice(0, 2);
+  const head = '<div class="pic"><div class="me"><div class="face">' + h(ini) + '</div><div style="text-align:left"><b class="osw" style="font-size:20px">' + h(p.name) + '</b><div class="mut">' + h(p.position) + ' · ' + h(SITES[p.site] || '') + '</div></div></div>';
+  if (!att || !att.in || att.out)
+    return head + '<button class="bigbtn" style="background:var(--ok)" onclick="clock(\'in\')">👆' + cap('clockin') + '</button></div>';
+  if (window._job){
+    const it = DB.items.find(x => x.id === window._job);
+    if (it){
+      const st = isLate(it) ? 'late' : it.status;
+      return head + '<button class="btn ghost" style="font-size:28px;padding:4px 22px;margin-bottom:10px" onclick="window._job=null;render()">⬅️</button>' +
+        '<div class="job s-' + st + '" style="width:100%;font-size:90px;cursor:default">' + jobIcon(it) + '<small>' + fmtT(it.due_at) + '</small></div>' +
+        (it.status === 'rework' ? '<p style="font-size:40px;margin:8px">↩️</p>' : '') +
+        (['open','accepted','rework'].includes(it.status) ? '<button class="bigbtn" style="background:var(--blue);margin-top:14px" onclick="picAct(\'start\')">▶️' + cap('start') + '</button>' : '') +
+        (it.status === 'progress' ? '<button class="bigbtn" style="background:var(--navy);margin-top:14px" onclick="snap()">📷' + cap('photo') + '</button>' +
+          (it.proof.length ? '<div class="proof" style="justify-content:center;margin-bottom:12px">' + it.proof.map(x => '<img src="' + x.url + '">').join('') + '</div>' : '') +
+          '<button class="bigbtn" style="background:var(--ok)" ' + (it.needs_photo && !it.proof.length ? 'disabled' : '') + ' onclick="picAct(\'submit\')">✅' + cap('done') + '</button>' : '') +
+        (it.status === 'submitted' ? '<p style="font-size:64px;margin:20px 0 0">⏳</p>' + cap('wait') : '') +
+        (it.status === 'done' ? '<p style="font-size:64px;margin:20px 0 0">' + '⭐'.repeat(it.rating || 5) + '</p>' : '') + '</div>';
+    }
+  }
+  const jobs = DB.items.filter(it => it.kind === 'task' && it.assignee === me && it.status !== 'cancelled' && (OPEN.includes(it.status) || it.status === 'submitted' || dayKey(it.done_at || 0) === dayKey(now()))).sort((a, b) => (a.status === 'done') - (b.status === 'done') || byDue(a, b));
+  const sent = DB.items.find(it => it.kind === 'sos' && it.assignee === me && (it.status === 'pending' || now() - it.updated_at < 10 * 60e3));
+  return head + '<div class="jobs">' + jobs.map(it => { const st = isLate(it) ? 'late' : it.status;
+      return '<button class="job s-' + st + '" onclick="window._job=\'' + it.id + '\';tone(\'tap\');render()">' + jobIcon(it) +
+        '<span class="badge">' + ({done:'✅', submitted:'⏳', progress:'▶️', rework:'↩️', late:'⏰'}[st] || '') + '</span><small>' + fmtT(it.due_at) + '</small></button>'; }).join('') + '</div>' +
+    (jobs.length ? '' : '<p style="font-size:64px">🎉</p>') +
+    (sent ? '<p style="font-size:44px;margin:16px 0 0">' + (sent.status === 'pending' ? '📣' : '🏃') + '</p>' + cap('help') : '<button class="sos" onclick="picSOS()">🆘</button>') +
+    '<div><button class="btn ghost" style="font-size:30px;margin-top:18px;padding:6px 24px" onclick="clock(\'out\')">🏠</button></div></div>';
+}
+function jobIcon(it){
+  const m = it.title.match(/\p{Extended_Pictographic}/u);
+  return m ? m[0] : '🧹';
+}
+function picAct(a){
+  try { act(window._job, a, null, {}); say(a === 'start' ? 'start' : 'great'); }
+  catch(e){ tone('bad'); toast(e.message, true); }
+  render();
+}
+function picSOS(){
+  if (!confirm('🆘 ?')) return;
+  try { sos(); say('help'); } catch(e){ toast(e.message, true); }
+  render();
+}
+// photo: the phone camera; scaled down to keep it small
+function snap(){
+  const inp = document.getElementById('camera');
+  inp.onchange = () => {
+    const f = inp.files[0]; if (!f) return;
+    const img = new Image(); img.onload = () => {
+      const s = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      addProof(window._job || OPENED, c.toDataURL('image/jpeg', .6)); URL.revokeObjectURL(img.src); inp.value = '';
+    }; img.src = URL.createObjectURL(f);
+  };
+  inp.click();
+}
+function addProof(id, url){
+  const it = DB.items.find(x => x.id === id);
+  if (!it || it.assignee !== ME || it.status !== 'progress') return;
+  it.proof.push({url, at:now()}); log(id, ME, 'photo'); save(); say('photo'); render();
+}
+
+// =====================================================================
+// 5. Item drawer, forms and actions
+// =====================================================================
+function openItem(id){ OPENED = id; drawItem(); document.getElementById('drawer').classList.add('on'); document.getElementById('shade').classList.add('on'); }
+function closeAll(){ OPENED = null; ['drawer','modal','shade','notes'].forEach(i => document.getElementById(i).classList.remove('on')); }
+function toggleNotes(){ document.getElementById('notes').classList.toggle('on'); }
+function drawItem(){
+  const it = DB.items.find(x => x.id === OPENED);
+  if (!it || !canSee(it, ME)){ closeAll(); return; }
+  const ok = allowed(it), task = it.kind === 'task';
+  const stage = !task ? -1 : ({open:1, accepted:1, progress:2, rework:2, submitted:3, done:5, cancelled:-1})[it.status];
+  const ev = DB.events.filter(e => e.item === it.id).sort((a, b) => a.at - b.at);
+  const team = [P(ME)].concat(teamOf(ME)).filter(p => p.id !== it.assignee);
+  let b = '<button class="x" onclick="closeAll()">×</button><div class="mut">' + (task ? 'Task' : kindOf(it.kind).label + ' request') + '</div><h2 style="margin-top:2px">' + itemIcon(it) + ' ' + h(plain(it.title)) + '</h2>' + chip(it) +
+    (task ? '<div class="steps">' + STEPS.map((s, i) => '<div data-i="' + s[0] + '" class="' + (i <= stage ? 'on' : '') + (i === stage + 1 && stage >= 0 && stage < 5 ? ' now' : '') + '">' + s[1] + '</div>').join('') + '</div>' : '<p></p>') +
+    '<div class="card"><div>👤 <b>' + h(nm(it.assignee)) + '</b> <span class="mut">' + h(P(it.assignee).position) + '</span></div>' +
+    (task ? '<div class="mut">From ' + h(nm(it.created_by)) + ' · due ' + fmtDue(it.due_at) + (it.site ? ' · 📍 ' + h(SITES[it.site] || it.site) : '') + (it.needs_photo ? ' · 📷 photo needed' : '') + '</div>'
+      : '<div class="mut">Decides: <b>' + h(nm(it.approver)) + '</b> (' + h(P(it.approver).position) + ')' + (it.amount != null ? ' · amount <b>' + money(it) + '</b>' : '') + '</div>') +
+    (it.escalated_to ? '<div style="color:var(--bad);font-weight:700;margin-top:4px">⏫ Escalated to ' + h(nm(it.escalated_to)) + ' (step ' + it.escalation_step + ')</div>' : '') +
+    (it.details ? '<p>' + h(it.details) + '</p>' : '') + (it.rating ? '<div>' + '⭐'.repeat(it.rating) + '</div>' : '') + '</div>';
+  if (it.checklist.length) b += '<h3 style="margin-top:14px">Checklist</h3>' + it.checklist.map((c, i) => '<label class="check"><input type="checkbox" ' + (c.ok ? 'checked' : '') + (ok.has('check') ? ' onchange="doAct(\'check\',null,{i:' + i + ',ok:this.checked})"' : ' disabled') + '> ' + h(c.t) + '</label>').join('');
+  if (task && (it.proof.length || ok.has('submit'))) b += '<h3 style="margin-top:14px">Photo proof</h3><div class="proof">' + it.proof.map(x => '<img src="' + x.url + '" title="' + fmtT(x.at) + '">').join('') +
+    (ok.has('submit') ? '<button class="btn ghost" style="width:96px;height:96px" onclick="snap()">📷<br>Add</button><button class="btn ghost" style="width:96px;height:96px;font-size:12px" onclick="addProof(OPENED,samplePhoto(\'📷' + Math.random() + '\'))">Use a sample photo</button>' : '') + '</div>';
+  const B = [];
+  if (ok.has('accept') && it.status === 'open') B.push('<button class="btn ghost" onclick="doAct(\'accept\')">👍 Accept</button>');
+  if (ok.has('start')) B.push('<button class="btn" onclick="doAct(\'start\')">▶️ Start</button>');
+  if (ok.has('submit')) B.push('<button class="btn ok" onclick="doAct(\'submit\')">✅ Done, send for check</button>');
+  if (ok.has('verify')) B.push('<span class="row">' + [5,4,3,2,1].map(r => '<button class="btn ok sm" onclick="doAct(\'verify\',null,{rating:' + r + '})">' + r + '⭐</button>').join('') + '</span><button class="btn bad" onclick="doAct(\'rework\',prompt(\'What needs fixing?\'))">↩️ Fix it</button>');
+  if (ok.has('decide')) B.push('<button class="btn ok" onclick="decide(\'' + it.id + '\',true)">' + (it.kind === 'sos' ? "🏃 I'm on it" : '👍 Approve') + '</button>' + (it.kind === 'sos' ? '' : '<button class="btn bad" onclick="decide(\'' + it.id + '\',false)">👎 Reject</button>'));
+  if (ok.has('reassign') && team.length) B.push('<select style="width:auto" onchange="if(this.value)doAct(\'reassign\',null,{to:this.value})"><option value="">↪ Give to…</option>' + team.slice(0, 120).map(p => '<option value="' + p.id + '">' + h(p.name) + ' · ' + h(p.position) + '</option>').join('') + '</select>');
+  if (ok.has('cancel')) B.push('<button class="btn ghost" onclick="if(confirm(\'Cancel this?\'))doAct(\'cancel\')">Cancel</button>');
+  if (B.length) b += '<div class="row" style="margin:16px 0">' + B.join('') + '</div>';
+  const label = {created:'created it', requested:'asked', start:'started', accept:'accepted', check:'ticked a line', photo:'added a photo', submit:'sent it for checking', verify:'checked it ✓', rework:'sent it back', reassign:'gave it', cancel:'cancelled it', approved:'approved', rejected:'rejected', handled:'is on the way', comment:'said', escalated:'⏫ Escalated', sos:'🆘 asked for help'};
+  b += '<h3 style="margin-top:16px">History</h3><div class="hist">' + ev.map(e => '<div><b>' + (e.actor ? h(nm(e.actor)) : 'HPM One') + '</b> ' + (label[e.action] || e.action) + (e.note ? ': <i>' + h(e.note) + '</i>' : '') + ' <span class="mut">' + fmtDue(e.at) + '</span></div>').join('') + '</div>' +
+    '<div class="row" style="margin-top:10px"><input id="cmt" placeholder="Write a comment" class="sp"><button class="btn sm" onclick="doAct(\'comment\',document.getElementById(\'cmt\').value)">Send</button></div>';
+  document.getElementById('drawer').innerHTML = b;
+}
+function doAct(action, note, pl){
+  if (action === 'rework' && note === null) return;
+  try { const s = act(OPENED, action, note, pl || {}); if (action !== 'check') toast(action === 'comment' ? 'Sent' : 'Now: ' + (STATUS[s] || s)); }
+  catch(e){ toast(e.message, true); }
+  render();
+}
+function decide(id, yes){ OPENED = OPENED || null; try { act(id, 'decide', null, {approve:yes}); toast(yes ? 'Approved' : 'Rejected'); } catch(e){ toast(e.message, true); } render(); }
+
+function modal(html){ const m = document.getElementById('modal'); m.innerHTML = '<button class="x" onclick="closeAll()">×</button>' + html; m.classList.add('on'); document.getElementById('shade').classList.add('on'); }
+
+// new task: you can choose yourself or anyone below you; the least busy person is suggested
+function newTask(pre){
+  const me = ME, choices = [P(me)].concat(teamOf(me));
+  const load = id => DB.items.filter(it => it.kind === 'task' && it.assignee === id && OPEN.includes(it.status)).length;
+  const direct = choices.filter(p => p.reports_to === me);
+  const pool = direct.length ? direct : choices;
+  const best = pool.slice().sort((a, b) => load(a.id) - load(b.id))[0];
+  const def = new Date(now() + 2 * 36e5); def.setMinutes(0, 0, 0);
+  const local = new Date(def.getTime() + 7 * 36e5).toISOString().slice(0, 16);   // shown in Phnom Penh time (UTC+7)
+  modal('<h2>New task</h2><label>What needs doing?</label><input id="nt_t" placeholder="e.g. 🧽 Deep-clean lobby">' +
+    '<label>Who does it?</label><select id="nt_a">' + choices.map(p => '<option value="' + p.id + '"' + ((pre || best.id) === p.id ? ' selected' : '') + '>' + h(p.name) + ' · ' + h(p.position) + ' · ' + load(p.id) + ' open' + (p.id === best.id ? '  ⭐ least busy' : '') + '</option>').join('') + '</select>' +
+    (best && !pre ? '<div class="suggest">⭐ Suggested: ' + h(best.name) + ' has the fewest open tasks (' + load(best.id) + ')</div>' : '') +
+    '<div class="row"><div class="sp"><label>Due (Phnom Penh time)</label><input id="nt_d" type="datetime-local" value="' + local + '"></div><div class="sp"><label>Priority</label><select id="nt_p"><option>low</option><option selected>normal</option><option>high</option><option>urgent</option></select></div></div>' +
+    '<label>Checklist (one line each, optional)</label><textarea id="nt_c"></textarea><label><input type="checkbox" id="nt_ph" style="width:auto"> 📷 Photo proof needed</label>' +
+    '<div class="row" style="margin-top:14px"><div class="sp"></div><button class="btn ghost" onclick="closeAll()">Cancel</button><button class="btn gold" onclick="saveTask()">Give task</button></div>');
+}
+function saveTask(){
+  const v = id => document.getElementById(id).value;
+  const due = v('nt_d') ? Date.parse(v('nt_d') + ':00+07:00') : null;
+  try {
+    const it = createTask({title:v('nt_t'), assignee:v('nt_a'), due_at:due, priority:v('nt_p'), checklist:v('nt_c').split('\n').map(s => s.trim()).filter(Boolean), needs_photo:document.getElementById('nt_ph').checked});
+    save(); closeAll(); toast('Task given to ' + nm(it.assignee)); render();
+  } catch(e){ toast(e.message, true); }
+}
+function newRequest(kind){
+  const k = kindOf(kind), needAmt = k.unit && k.unit !== 'trip';
+  modal('<h2>' + k.icon + ' ' + h(k.label) + '</h2><label>What for?</label><input id="rq_t" placeholder="' + h(k.label) + '">' +
+    (needAmt ? '<label>How much (' + h(k.unit) + ')</label><input id="rq_a" type="number" min="0" step="any" oninput="previewRoute(\'' + kind + '\')">' : '') +
+    '<label>Details</label><textarea id="rq_d"></textarea><div class="card" style="margin-top:10px" id="rq_to"></div>' +
+    '<div class="row" style="margin-top:14px"><div class="sp"></div><button class="btn ghost" onclick="closeAll()">Cancel</button><button class="btn gold" onclick="sendRequest(\'' + kind + '\')">Send</button></div>');
+  previewRoute(kind);
+}
+function previewRoute(kind){
+  const a = document.getElementById('rq_a'), amt = a && a.value !== '' ? +a.value : null, to = route(ME, kind, amt);
+  document.getElementById('rq_to').innerHTML = to ? 'Goes to: ' + lvBadge(to) + ' <b>' + h(nm(to)) + '</b> · ' + h(P(to).position) : '<span style="color:var(--bad)">Nobody can approve this yet. Ask HR to set the limits.</span>';
+}
+function sendRequest(kind){
+  const a = document.getElementById('rq_a');
+  try { const it = request(kind, document.getElementById('rq_t').value, a ? (a.value === '' ? null : +a.value) : null, document.getElementById('rq_d').value);
+        closeAll(); toast('Sent to ' + nm(it.approver)); render(); }
+  catch(e){ toast(e.message, true); }
+}
+
+function clock(dir){
+  const a = DB.att[ME] = DB.att[ME] || {};
+  if (dir === 'in'){ a.in = now(); a.out = null; if (lvl(ME) === 0) say('hello'); }
+  else { a.out = now(); if (lvl(ME) === 0) say('home'); window._job = null; }
+  save(); render();
+}
+function rollCall(id){ DB.att[id] = {in:now(), out:null, by:ME}; save(); toast(nm(id) + ' marked present'); render(); }
+function switchUser(id){ ME = DB.me = id; VIEW = navFor(id)[0][0]; window._job = null; TAB = 'mine'; closeAll(); save(); render(); }
+function go(v){ VIEW = v; window._job = null; render(); window.scrollTo(0, 0); }
+function skipTime(){
+  DB.offset = (DB.offset || 0) + 15 * 60e3;
+  const n = escalate(); save(); render();
+  toast('Clock moved 15 min.' + (n ? ' ⏫ ' + n + ' late task' + (n > 1 ? 's' : '') + ' went up the line.' : ''));
+}
+function toast(msg, bad){ const t = document.getElementById('toast'); t.textContent = msg; t.className = 'toast on' + (bad ? ' bad' : ''); clearTimeout(window._tt); window._tt = setTimeout(() => t.className = 'toast', 2600); }
+
+// ---------- directory edits ----------
+function editPerson(id){
+  const p = P(id);
+  modal('<h2>' + h(p.name) + '</h2><div class="mut">' + p.id + '</div><label>Name</label><input id="ep_n" value="' + h(p.name) + '">' +
+    '<label>Position</label><select id="ep_p">' + DB.positions.map(x => '<option' + (x.name === p.position ? ' selected' : '') + '>' + h(x.name) + '</option>').join('') + '</select>' +
+    '<label>Reports to</label><select id="ep_r"><option value="">— nobody (top boss)</option>' + DB.people.filter(x => x.active && x.id !== id).map(x => '<option value="' + x.id + '"' + (x.id === p.reports_to ? ' selected' : '') + '>' + h(x.name) + ' · ' + h(x.position) + '</option>').join('') + '</select>' +
+    '<label>Site</label><select id="ep_s"><option value="">—</option>' + Object.entries(SITES).map(([k, v]) => '<option value="' + k + '"' + (k === p.site ? ' selected' : '') + '>' + v + '</option>').join('') + '</select>' +
+    '<label><input type="checkbox" id="ep_a" style="width:auto" ' + (p.active ? '' : 'checked') + '> Has left HPM</label>' +
+    '<div class="row" style="margin-top:14px"><div class="sp"></div><button class="btn ghost" onclick="closeAll()">Cancel</button><button class="btn gold" onclick="savePerson(\'' + id + '\')">Save</button></div>');
+}
+function savePerson(id){
+  const p = P(id), v = x => document.getElementById(x).value, old = JSON.stringify(p);
+  Object.assign(p, {name:v('ep_n').trim() || p.name, position:v('ep_p'), department:POS[v('ep_p')].department, reports_to:v('ep_r') || null, site:v('ep_s') || null, active:!document.getElementById('ep_a').checked});
+  if (rebuildPaths()){
+    Object.assign(p, JSON.parse(old)); rebuildPaths();
+    return toast('That would make the reporting line go round in a loop', true);
+  }
+  save(); closeAll(); fillPicker(); toast('Saved'); render();
+}
+// ---------- CSV ----------
+const COLS = ['id','name','position','department','site','reports_to','phone','email'];
+function parseCSV(text){
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){ if (c === '"' && text[i + 1] === '"'){ cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ',' || c === ';' || c === '\t'){ row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r'){ if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length){ row.push(cell); rows.push(row); }
+  const clean = rows.filter(r => r.some(x => x.trim()));
+  if (!clean.length) return [];
+  const head = clean[0].map(x => x.trim().toLowerCase().replace(/^\ufeff/, ''));
+  return clean.slice(1).map(r => { const o = {}; head.forEach((k, i) => o[k] = (r[i] || '').trim()); return o; });
+}
+const csvCell = v => /[",\n]/.test(v = String(v == null ? '' : v)) ? '"' + v.replace(/"/g, '""') + '"' : v;
+function download(name, text){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + text], {type:'text/csv'})); a.download = name; a.click(); }
+function downloadCSV(empty){
+  const rows = empty ? [] : DB.people.filter(p => p.active).map(p => [p.id, p.name, p.position, p.department, p.site, p.reports_to, p.phone, p.email]);
+  download(empty ? 'hpm-people-template.csv' : 'hpm-directory.csv', [COLS].concat(rows).map(r => r.map(csvCell).join(',')).join('\n'));
+}
+function readCSVFile(inp){ const f = inp.files[0]; if (!f) return; f.text().then(t => { IMPORT = {text:t}; render(); }); }
+function checkImport(){ const text = document.getElementById('csv').value, rows = parseCSV(text); IMPORT = {text, rows, left:document.getElementById('markLeft').checked};
+  IMPORT.res = rows.length ? importPeople(rows, true, IMPORT.left) : {ok:false, errors:['The file is empty']}; render(); }
+function applyImport(){ const r = importPeople(IMPORT.rows, false, IMPORT.left); IMPORT = {text:'', res:null}; fillPicker(); toast(r.ok ? 'Directory saved: ' + r.added + ' new, ' + r.updated + ' updated' : r.errors[0], !r.ok); render(); }
+function exportItems(){
+  const ids = new Set(teamOf(ME).map(p => p.id));
+  const rows = DB.items.filter(it => it.kind === 'task' && ids.has(it.assignee)).map(it => [it.title, nm(it.assignee), P(it.assignee).position, nm(it.created_by), it.status, isLate(it) ? 'late' : '', it.due_at ? new Date(it.due_at).toISOString() : '', it.done_at ? new Date(it.done_at).toISOString() : '', it.rating || '', it.proof.length]);
+  download('hpm-tasks.csv', [['task','person','position','given by','status','late','due','done','rating','photos']].concat(rows).map(r => r.map(csvCell).join(',')).join('\n'));
+}
+// ---------- settings edits ----------
+function setPos(name, field, val){ const p = POS[name]; p[field] = field === 'perms' ? val.split(',').map(s => s.trim()).filter(Boolean) : val; save(); render(); }
+function setLimit(kind, level, val){
+  DB.limits = DB.limits.filter(l => !(l.kind === kind && l.level === level));
+  val = val.trim(); if (val !== '') DB.limits.push({kind, level, max:val === '*' ? null : +val});
+  save(); toast('Limit saved');
+}
+function setEsc(steps, max){
+  const e = DB.settings.escalation;
+  if (steps != null){ const s = steps.split(/[ ,]+/).map(Number).filter(n => !isNaN(n)).sort((a, b) => a - b); if (s.length) e.steps_min = s; }
+  if (max != null) e.max_level = max;
+  save(); toast('Saved'); render();
+}
+
+// =====================================================================
+// 6. Start
+// =====================================================================
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+load(); fillPicker(); render();
+setInterval(render_quiet, 60e3);   // keeps the clock and late flags fresh
+function render_quiet(){ if (!document.querySelector('.modal.on') && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') render(); }
+</script>
+</body>
+</html>
