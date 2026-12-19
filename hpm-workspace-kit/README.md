@@ -11,6 +11,7 @@ A folder design that lets Claude work like a trained employee instead of a day l
 | **3. Save the whole folder** with Git, like a game save, so any AI mistake can be undone. Autosave records every change; manual saves mark finished work. Claude's own rewind can't undo changes made by commands, but Git can. | `.claude/hooks/autosave.sh` (automatic, runs after every Claude change), `tools/save-point.sh` (manual save points) |
 | The "organise my messy computer" request | `ORGANIZE-PROMPT.md` |
 | Prompt codes from the Short "Claude prompt codes": **OODA, L99, Scaffold, Ghost** | `.claude/skills/` (type `/ooda`, `/l99`, `/scaffold`, `/ghost`, or start a prompt with the word). Cheat sheet: `07_AI/prompts/prompt-codes.md`. Printable one-page guide: `Prompt-Codes-Guide.pdf` |
+| **video-to-skill** (from the Short "Claude can now watch YouTube tutorials"): turns a YouTube video or playlist into a skill | Installed on your own computer, not in this kit. One-page guide: `Video-to-Skill-Guide.pdf` |
 
 ## The design
 

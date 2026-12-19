@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>video-to-skill: a simple guide</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap');
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',sans-serif;color:#1d2433;font-size:9.7pt;line-height:1.3;background:#F7F1E6}
+.page{width:210mm;height:297mm;padding:8mm 11mm 6mm;display:flex;flex-direction:column;gap:2.6mm}
+h1,h2,h3{font-family:Oswald,sans-serif;margin:0;color:#1F3864}
+.top{background:#1F3864;color:#fff;border-radius:4mm;padding:3.5mm 5mm;display:flex;align-items:center;gap:6mm}
+.top h1{color:#fff;font-size:21pt;line-height:1}
+.top h1 b{color:#C9A227}
+.top p{margin:1.5mm 0 0;opacity:.9;font-size:10.5pt}
+.top .big{font-family:Oswald;font-size:34pt;color:#C9A227;line-height:1}
+.box{background:#fff;border:1px solid #e4ddd0;border-radius:3mm;padding:2.6mm 4mm}
+h2{font-size:11.5pt;text-transform:uppercase;letter-spacing:.5px;margin-bottom:1.2mm}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.step{display:flex;gap:2.5mm;align-items:flex-start}
+.n{flex:none;width:7mm;height:7mm;border-radius:50%;background:#C9A227;color:#1F3864;font-family:Oswald;font-weight:700;display:grid;place-items:center;font-size:11pt}
+code{font-family:Consolas,monospace;background:#f1ece2;border-radius:1mm;padding:0 1mm;font-size:9.4pt}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm}
+.card{background:#fff;border-radius:3mm;border:1px solid #e4ddd0;border-top:2.2mm solid #1F3864;padding:2.4mm 3.5mm}
+.card h3{font-size:15pt;display:flex;align-items:baseline;gap:2mm}
+.card h3 span{font-family:'Source Sans 3';font-size:10pt;color:#6b7385;font-weight:600}
+.card .use{font-weight:700;color:#1F3864;margin:1mm 0}
+.card ul{margin:.5mm 0 1.5mm;padding-left:4.5mm}
+.card li{margin:0}
+.ex{background:#F7F1E6;border-left:1.2mm solid #C9A227;border-radius:1.5mm;padding:1.8mm 2.5mm;font-size:9.3pt}
+.ex b{color:#1F3864}
+.c1{border-top-color:#1F3864}.c2{border-top-color:#d4433a}.c3{border-top-color:#2e9b57}.c4{border-top-color:#7b6fb0}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:3.5mm}
+table{width:100%;border-collapse:collapse;font-size:9.3pt}
+td{padding:.8mm 1.5mm;border-bottom:1px solid #eee6d8;vertical-align:top}
+td:first-child{font-weight:700;color:#1F3864;white-space:nowrap}
+.tips li{margin:.3mm 0}
+.tips{margin:0;padding-left:4.5mm}
+.foot{margin-top:auto;font-size:8.6pt;color:#6b7385;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div class="big">▶︎</div>
+    <div><h1>VIDEO-TO-SKILL <b>· SIMPLE GUIDE</b></h1>
+    <p>Give Claude Code a YouTube link. It "watches" the video once and saves what it teaches as a skill you can use again and again.</p></div>
+  </div>
+
+  <div class="box"><h2>What you need (once)</h2>
+    <div class="steps">
+      <div class="step"><div class="n">✓</div><div><b>Claude Code</b> on a computer (paid plan). Not the phone app, not the cloud chat.</div></div>
+      <div class="step"><div class="n">✓</div><div><b>Python 3.11–3.13</b> and <b>Node.js</b> installed (both free).</div></div>
+      <div class="step"><div class="n">✓</div><div><b>FFmpeg</b>. Windows: <code>winget install Gyan.FFmpeg</code>. Mac: <code>brew install ffmpeg</code>.</div></div>
+    </div>
+  </div>
+
+  <div class="box"><h2>Install (5 minutes)</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div>Open a terminal (Windows: PowerShell) and paste:<br><code>npx skills add Lum1104/video-to-skill --skill video-to-skill --global --agent claude-code --yes</code></div></div>
+      <div class="step"><div class="n">2</div><div><b>Or</b> open Claude Code and type: <i>"Install video-to-skill globally from https://github.com/Lum1104/video-to-skill and verify its private runtime."</i></div></div>
+      <div class="step"><div class="n">3</div><div>Close Claude Code and open it again. Type <code>/</code>: you should see <b>/video-to-skill</b> in the list.</div></div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card c1"><h3>1 · Make a skill <span>from a video</span></h3>
+      <div class="use">Type the command, then the link.</div>
+      <div class="ex"><b>/video-to-skill</b> https://youtube.com/watch?v=…</div>
+      <ul style="margin-top:1.5mm"><li>Claude reads the captions (or listens) and looks at key frames</li><li>It may ask you one question, e.g. a name or "build all parts?"</li><li>It installs the new skill, e.g. <b>/etabs-slab-design</b></li></ul></div>
+    <div class="card c2"><h3>2 · Make a skill <span>from a playlist or course</span></h3>
+      <div class="use">Paste a playlist link. Long videos are fine.</div>
+      <div class="ex"><b>/video-to-skill</b> https://youtube.com/playlist?list=… Build an English skill for HPM's engineers.</div>
+      <div style="margin-top:1.2mm">Long or mixed videos are split into several focused skills. If it stops halfway, run it again: it carries on.</div></div>
+    <div class="card c3"><h3>3 · Use the skill <span>any time later</span></h3>
+      <div class="use">Type the new skill's name, then what you want.</div>
+      <table>
+        <tr><td>Learn</td><td><code>/etabs-slab-design start</code></td></tr>
+        <tr><td>Practise</td><td><code>/etabs-slab-design give me an exercise and check my answer</code></td></tr>
+        <tr><td>Apply</td><td><code>/etabs-slab-design check this model using the course method</code></td></tr>
+        <tr><td>Look up</td><td><code>/etabs-slab-design what did the video say about drop panels?</code></td></tr>
+      </table></div>
+    <div class="card c4"><h3>4 · Learn one task <span>without a link</span></h3>
+      <div class="use">Describe the software task. Claude finds a tutorial for you.</div>
+      <div class="ex"><b>/video-to-skill</b> Learn how to export an IFC from ArchiCAD 27 on Windows and save it as a skill.</div>
+      <div style="margin-top:1.2mm">You get the steps with timestamp links and a few screenshots.</div></div>
+  </div>
+
+  <div class="two">
+    <div class="box"><h2>Good videos for HPM</h2>
+      <table>
+        <tr><td>Engineering</td><td>ETABS, SketchUp, ArchiCAD, Revit, BOQ tutorials</td></tr>
+        <tr><td>Operations</td><td>Cleaning methods, chemical safety, fleet maintenance</td></tr>
+        <tr><td>Office</td><td>Excel formulas, Google Sheets, report writing</td></tr>
+        <tr><td>Management</td><td>Talks or courses on supervision, sales, offers</td></tr>
+      </table>
+      <p style="margin:1.5mm 0 0;font-size:9pt;color:#6b7385">Best: clear screen recordings and good speech. Fast hands-on demos lose detail.</p>
+    </div>
+    <div class="box"><h2>Tips and cautions</h2>
+      <ul class="tips">
+        <li><b>The first run is slow</b>: it downloads its own tools once.</li>
+        <li><b>Check before you trust</b>: each step cites the minute in the video. Open it if something looks wrong.</li>
+        <li><b>Same topic again?</b> Use a new name, or say you want to update the old skill.</li>
+        <li><b>Only videos you may use.</b> It does not get past paywalls. Don't share skills made from paid courses.</li>
+        <li><b>Private videos stay on your computer</b>; it asks before sending anything out.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot"><span>HPM workspace kit · v1, Dec 2026</span><span>Tool: github.com/Lum1104/video-to-skill (free, MIT)</span></div>
+</div>
+</body>
+</html>
