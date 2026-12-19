@@ -13,6 +13,7 @@ A folder design that lets Claude work like a trained employee instead of a day l
 | Prompt codes from the Short "Claude prompt codes": **OODA, L99, Scaffold, Ghost** | `.claude/skills/` (type `/ooda`, `/l99`, `/scaffold`, `/ghost`, or start a prompt with the word). Cheat sheet: `07_AI/prompts/prompt-codes.md`. Printable one-page guide: `Prompt-Codes-Guide.pdf` |
 | **video-to-skill** (from the Short "Claude can now watch YouTube tutorials"): turns a YouTube video or playlist into a skill | Installed on your own computer, not in this kit. One-page guide: `Video-to-Skill-Guide.pdf` |
 | **apple-design** (from the Short "Apple design skill upgrades websites"): design review against Apple's principles | Installed in the HPM apps project (`.claude/skills/apple-design`). One-page guide: `Apple-Design-Guide.pdf` |
+| **Simple guides** like the three PDFs above, for any tool or process | `.claude/skills/simple-guide/`: type `/simple-guide` or ask "make a simple guideline for …". It reads the real source, fills an HPM-style A4 template and checks the PDF fits on one page (`render.mjs`, needs Playwright or Chrome). |
 
 ## The design
 
@@ -31,7 +32,7 @@ HPM-Workspace/
 ├── 07_AI/             ← prompts and procedures that work
 ├── 99_Rejected/       ← old versions; never delete
 ├── tools/save-point.sh
-└── .claude/           ← autosave + skills (OODA, L99, Scaffold, Ghost)
+└── .claude/           ← autosave + skills (OODA, L99, Scaffold, Ghost, simple-guide)
 ```
 
 It is split by **department and type of work**, as the video recommends. It follows what I could see of your work: SOPs, cleaning and fleet operations, structural engineering projects (ETABS / SketchUp / ArchiCAD / BIM / BOQ) and AI videos. Rename or add floors to match how HPM really works.
