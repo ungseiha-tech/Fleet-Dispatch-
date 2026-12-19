@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>HPM One: plan and instructions (A3)</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=block" rel="stylesheet">
+<style>
+@page{size:A3 landscape;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#1F3864;--gold:#C9A227;--cream:#F7F1E6;--ink:#1b2333;--mut:#5b6475;--line:#e4dccb;
+--l5:#1F3864;--l4:#2F6DB5;--l3:#2E7D4F;--l2:#C2702A;--l1:#6B4E8F;--l0:#B4442F}
+html,body{width:420mm;height:297mm}
+body{font-family:'Source Sans 3',sans-serif;color:var(--ink);background:var(--cream);font-size:8.7pt;line-height:1.25}
+.page{width:420mm;height:297mm;padding:7mm 9mm 5mm;display:flex;flex-direction:column;gap:2.6mm;overflow:hidden}
+h1,h2,h3,.os{font-family:'Oswald',sans-serif;letter-spacing:.2px}
+header{background:var(--navy);color:#fff;border-radius:3.5mm;padding:3.2mm 6mm;display:grid;grid-template-columns:auto 1fr auto;gap:6mm;align-items:center;border-bottom:1.8mm solid var(--gold)}
+.logo{font-family:'Oswald';font-weight:700;font-size:26pt;line-height:1;color:#fff}
+.logo span{color:var(--gold)}
+header h1{font-size:15pt;font-weight:500;line-height:1.15}
+header p{font-size:9.4pt;opacity:.9;margin-top:.8mm}
+.pill{background:var(--gold);color:var(--navy);font-family:'Oswald';font-weight:700;border-radius:2.5mm;padding:1.6mm 3.5mm;text-align:center;font-size:9pt;line-height:1.15}
+.pill b{display:block;font-size:17pt}
+.row{display:grid;gap:2.6mm}
+.sec{background:#fff;border:.3mm solid var(--line);border-radius:2.5mm;padding:2.4mm 3.2mm}
+.sec h2{font-size:10.6pt;color:var(--navy);display:flex;align-items:center;gap:2mm;margin-bottom:1.6mm;text-transform:uppercase}
+.n{background:var(--navy);color:var(--gold);width:5.6mm;height:5.6mm;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9pt;flex:none}
+table{width:100%;border-collapse:collapse;font-size:8.1pt}
+th{font-family:'Oswald';font-weight:500;text-align:left;background:var(--navy);color:#fff;padding:1mm 1.4mm;font-size:8.4pt}
+td{padding:.75mm 1.4mm;border-bottom:.25mm solid #eee3cf;vertical-align:top}
+tr:nth-child(even) td{background:#fbf8f1}
+.lv{display:inline-block;color:#fff;font-family:'Oswald';font-size:7.8pt;border-radius:1mm;padding:0 1.3mm;margin-right:1mm}
+.flow{display:flex;align-items:stretch;gap:1.2mm}
+.fb{flex:1;border-radius:2mm;padding:1.6mm 2mm;color:#fff;font-size:7.9pt;line-height:1.2;position:relative}
+.fb b{display:block;font-family:'Oswald';font-weight:500;font-size:9.3pt;margin-bottom:.4mm}
+.arrow{align-self:center;color:var(--gold);font-weight:700;font-size:12pt}
+.mods{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6mm}
+.m{background:#fbf8f1;border-radius:2mm;padding:1.5mm 2mm;border-top:1.1mm solid var(--gold);font-size:7.9pt;line-height:1.2}
+.m h3{font-size:9.2pt;color:var(--navy);margin-bottom:.4mm}
+.m .tag{font-size:7.2pt;color:var(--mut)}
+.new{color:#2E7D4F;font-weight:700}.have{color:#2F6DB5;font-weight:700}
+.roles{display:grid;grid-template-columns:repeat(6,1fr);gap:1.6mm}
+.r{border-radius:2mm;padding:1.6mm 2mm;background:#fbf8f1;border-left:1.3mm solid;font-size:7.9pt;line-height:1.22}
+.r h3{font-size:9.2pt;margin-bottom:.6mm}
+.r ol{padding-left:3.6mm}
+.r li{margin:.25mm 0}
+.r .home{font-size:7.5pt;color:var(--mut);margin-bottom:.6mm}
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6mm}
+.ph{border-radius:2mm;padding:1.6mm 2mm;background:#fbf8f1;font-size:7.9pt;line-height:1.22;position:relative}
+.ph h3{font-size:9.3pt;color:var(--navy)}
+.ph .wk{font-family:'Oswald';color:var(--gold);font-size:8.4pt}
+.ph ul{padding-left:3.5mm}
+ul{padding-left:3.6mm}li{margin:.25mm 0}
+.need li{margin:.35mm 0}
+.note{background:#fdeee9;border:.3mm solid #e6b4a6;border-radius:1.6mm;padding:1.2mm 2mm;font-size:7.8pt;margin-top:1.4mm}
+.dia{display:grid;grid-template-columns:1.05fr .25fr 1fr;align-items:center;gap:1mm}
+.dir{border:.3mm solid var(--line);border-radius:1.6mm;overflow:hidden;font-size:7.6pt}
+.dir div{display:grid;grid-template-columns:12mm 1fr 20mm 13mm;padding:.55mm 1.2mm;border-bottom:.2mm solid #eee3cf}
+.dir div:first-child{background:var(--navy);color:#fff;font-family:'Oswald'}
+.big{font-family:'Oswald';font-size:20pt;color:var(--gold);text-align:center}
+.screens{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2mm}
+.scr{border-radius:1.6mm;color:#fff;padding:1.2mm 1.5mm;font-size:7.4pt;line-height:1.15;min-height:11mm}
+.scr b{font-family:'Oswald';font-weight:500;font-size:8.2pt;display:block}
+footer{display:flex;justify-content:space-between;font-size:7.6pt;color:var(--mut);margin-top:auto}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:1mm 3mm;font-size:7.9pt}
+</style></head><body><div class="page">
+
+<header>
+  <div class="logo">HPM<span>One</span></div>
+  <div><h1>One app for every HPM staff member: what each person sees and does depends on their position in the staff directory</h1>
+  <p>Plan and instructions · v1 · 19 Dec 2026 · Group HPM / One More Ltd · For approval before building</p></div>
+  <div class="pill"><b>14 wk</b>4 phases · pilot first</div>
+</header>
+
+<!-- ROW 1 -->
+<div class="row" style="grid-template-columns:1.25fr 1fr">
+  <div class="sec">
+    <h2><span class="n">1</span>The idea: the staff directory controls everything</h2>
+    <div class="dia">
+      <div class="dir">
+        <div><span>ID</span><span>Name</span><span>Position</span><span>Reports to</span></div>
+        <div><span>HPM001</span><span>Director</span><span>Director</span><span>—</span></div>
+        <div><span>HPM010</span><span>Ops Manager</span><span>Manager</span><span>HPM001</span></div>
+        <div><span>HPM101</span><span>Site A Supervisor</span><span>Supervisor</span><span>HPM010</span></div>
+        <div><span>HPM205</span><span>Team Leader</span><span>Team Leader</span><span>HPM101</span></div>
+        <div><span>HPM512</span><span>Cleaner</span><span>Cleaner</span><span>HPM205</span></div>
+        <div><span>HPM330</span><span>Driver</span><span>Driver</span><span>HPM020</span></div>
+        <div><span>HPM410</span><span>Engineer</span><span>Engineer</span><span>HPM030</span></div>
+      </div>
+      <div class="big">➜</div>
+      <div class="screens">
+        <div class="scr" style="background:var(--l5)"><b>Company view</b>All KPIs, big approvals</div>
+        <div class="scr" style="background:var(--l4)"><b>Department view</b>Plan, assign, approve</div>
+        <div class="scr" style="background:var(--l3)"><b>Site view</b>Verify, reassign</div>
+        <div class="scr" style="background:var(--l2)"><b>Team view</b>Roll call, spot checks</div>
+        <div class="scr" style="background:var(--l1)"><b>My Day (office)</b>Tasks, requests</div>
+        <div class="scr" style="background:var(--l0)"><b>Picture app (field)</b>No reading needed</div>
+      </div>
+    </div>
+    <ul style="margin-top:1.5mm">
+      <li><b>One list of people</b> (ID, position, department, site, <b>reports to</b>). Change someone's position or boss there, and their screen, menu and rights change by themselves. No separate setup.</li>
+      <li><b>One rule for who sees what:</b> you see your own work plus <b>everyone below you</b> in the reporting line. A supervisor sees their sites; the director sees everything.</li>
+      <li><b>One kind of work item, the "task".</b> Cleaning jobs, vehicle trips, leave requests, SOP reviews and design deliverables all use the same steps and the same dashboards.</li>
+    </ul>
+  </div>
+
+  <div class="sec">
+    <h2><span class="n">2</span>Positions and their rights (draft: to be matched to the real directory)</h2>
+    <table>
+      <tr><th>Level</th><th>Positions (assumed)</th><th>Home screen</th><th>Can do</th></tr>
+      <tr><td><span class="lv" style="background:var(--l5)">L5</span></td><td>Director, CEO</td><td>Company dashboard</td><td>See all · approve above department limits · set targets</td></tr>
+      <tr><td><span class="lv" style="background:var(--l4)">L4</span></td><td>Ops, Engineering, Fleet, Admin/HR, Finance managers</td><td>Department board</td><td>Create and assign tasks · approve within limits · run reports</td></tr>
+      <tr><td><span class="lv" style="background:var(--l3)">L3</span></td><td>Supervisor, Site manager, Dispatcher, Lead engineer</td><td>Site / unit board</td><td>Assign · reassign · verify and rate work · first approval</td></tr>
+      <tr><td><span class="lv" style="background:var(--l2)">L2</span></td><td>Team leader, Senior technician</td><td>My team today</td><td>Roll call · spot checks · pass work on to the team · raise issues</td></tr>
+      <tr><td><span class="lv" style="background:var(--l1)">L1</span></td><td>Office staff: engineer, draftsman, admin, accountant</td><td>My Day</td><td>Do tasks · upload proof · make requests (leave, purchase, vehicle)</td></tr>
+      <tr><td><span class="lv" style="background:var(--l0)">L0</span></td><td>Field staff: cleaner, driver, guard, helper</td><td>Picture app</td><td>Clock in · scan QR · photo proof · SOS. Icons, colour and voice</td></tr>
+    </table>
+    <div class="note"><b>Extra roles</b> can be added on top of a position, e.g. "HR officer" (sees personal files) or "Dispatcher" (assigns vehicles), without changing the reporting line.</div>
+  </div>
+</div>
+
+<!-- ROW 2 -->
+<div class="row" style="grid-template-columns:1fr 1.25fr">
+  <div class="sec">
+    <h2><span class="n">3</span>Every task follows the same 6 steps</h2>
+    <div class="flow">
+      <div class="fb" style="background:var(--l4)"><b>1 Create</b>By a manager, from a routine, or from a request</div><div class="arrow">›</div>
+      <div class="fb" style="background:var(--l3)"><b>2 Assign</b>Down the reporting line, or to the best-placed free person</div><div class="arrow">›</div>
+      <div class="fb" style="background:var(--l2)"><b>3 Do</b>Start, checklist, QR or location check</div><div class="arrow">›</div>
+      <div class="fb" style="background:var(--l1)"><b>4 Prove</b>Photo, file, signature or reading</div><div class="arrow">›</div>
+      <div class="fb" style="background:var(--l0)"><b>5 Verify</b>Boss accepts ⭐ or sends it back for rework</div><div class="arrow">›</div>
+      <div class="fb" style="background:var(--l5)"><b>6 Report</b>Counts toward the KPIs at every level above</div>
+    </div>
+    <ul style="margin-top:1.6mm">
+      <li><b>Escalation:</b> if a task is overdue, the person's boss is told, then the boss above, up to L4. Each level sets its own wait time.</li>
+      <li><b>Approvals</b> are tasks too. They go to the first person up the line whose limit is high enough. Example limits: purchase L3 ≤ $200, L4 ≤ $2,000, then L5.</li>
+      <li><b>Alerts</b> go by Telegram and phone notification. Field staff get sound and vibration only, no text.</li>
+      <li><b>Offline first:</b> field work is saved on the phone and sent once there's signal. Sending twice does no harm.</li>
+    </ul>
+  </div>
+
+  <div class="sec">
+    <h2><span class="n">4</span>Modules: one login, shown only to the positions that need them</h2>
+    <div class="mods">
+      <div class="m"><h3>🏠 My Day</h3>Today's tasks, clock in/out, announcements, my requests<div class="tag">All positions · <span class="new">new</span></div></div>
+      <div class="m"><h3>✅ Tasks &amp; Projects</h3>Create, assign, checklist, proof, verify, comments<div class="tag">L1–L5 · <span class="new">new</span></div></div>
+      <div class="m"><h3>🧹 CleanOps</h3>Routines, zone QR, photo proof, picture app<div class="tag">Cleaning L0–L4 · <span class="have">built</span></div></div>
+      <div class="m"><h3>🚐 Fleet</h3>Vehicle booking, dispatch, trip log, fuel<div class="tag">Drivers, dispatcher, all bookers · <span class="have">built, to merge</span></div></div>
+      <div class="m"><h3>🕒 Attendance &amp; Leave</h3>Shifts, roll call, leave balance, overtime<div class="tag">All · HR sees all · <span class="new">new</span></div></div>
+      <div class="m"><h3>📝 Requests &amp; Approvals</h3>Purchase, leave, vehicle, overtime, cash advance; routed by limit<div class="tag">All · <span class="new">new</span></div></div>
+      <div class="m"><h3>📘 SOPs &amp; Training</h3>Read and confirm, short picture quizzes, certificates<div class="tag">All · authors L3+ · <span class="new">new</span></div></div>
+      <div class="m"><h3>🏗️ Engineering</h3>Project stages: Input → Model → Calcs → Drawings → BOQ → Report<div class="tag">Engineering dept · <span class="new">new</span></div></div>
+      <div class="m"><h3>📊 Reports &amp; KPIs</h3>On-time %, quality ⭐, attendance, cost; drill down by level<div class="tag">L2–L5 · <span class="new">new</span></div></div>
+      <div class="m"><h3>👥 Directory</h3>People, positions, reporting line, sites, phones (activate and revoke)<div class="tag">HR + L5 · <span class="new">new</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ROW 3 -->
+<div class="sec">
+  <h2><span class="n">5</span>Instructions: how each position uses HPM One (3 steps a day)</h2>
+  <div class="roles">
+    <div class="r" style="border-color:var(--l5)"><h3 style="color:var(--l5)">L5 Director</h3><div class="home">Opens on: company dashboard</div><ol><li>Look at the 4 red numbers (late, rework, absent, over budget).</li><li>Tap one to see the department, site and person behind it.</li><li>Approve the big requests waiting for you.</li></ol></div>
+    <div class="r" style="border-color:var(--l4)"><h3 style="color:var(--l4)">L4 Manager</h3><div class="home">Opens on: department board</div><ol><li>Plan the week: create tasks or set up repeating routines.</li><li>Assign them to supervisors. The app suggests who is free.</li><li>Approve requests within your limit; read the Friday report.</li></ol></div>
+    <div class="r" style="border-color:var(--l3)"><h3 style="color:var(--l3)">L3 Supervisor</h3><div class="home">Opens on: my sites now</div><ol><li>Watch the live board; move work when someone is absent.</li><li>Verify finished work from the photos: ⭐ or send back.</li><li>Close issues and SOS calls; approve your team's leave first.</li></ol></div>
+    <div class="r" style="border-color:var(--l2)"><h3 style="color:var(--l2)">L2 Team leader</h3><div class="home">Opens on: my team today</div><ol><li>Roll call at shift start: tap who is here.</li><li>Do 3 spot checks a day (photo plus a 1–5 score).</li><li>Raise problems (supplies, damage) with one tap.</li></ol></div>
+    <div class="r" style="border-color:var(--l1)"><h3 style="color:var(--l1)">L1 Office staff</h3><div class="home">Opens on: My Day</div><ol><li>Clock in, then work down today's list in order of priority.</li><li>Mark progress and attach the proof (file, drawing, photo).</li><li>Ask for leave, a vehicle or a purchase from the ➕ button.</li></ol></div>
+    <div class="r" style="border-color:var(--l0)"><h3 style="color:var(--l0)">L0 Field staff</h3><div class="home">Opens on: picture app</div><ol><li>👆 Big button = clock in. The next job lights up.</li><li>📷 Scan the zone QR, follow the pictures, take the photo.</li><li>🆘 Red button if there is a problem. Nothing to read.</li></ol></div>
+  </div>
+</div>
+
+<!-- ROW 4 -->
+<div class="row" style="grid-template-columns:1.6fr 1fr .9fr">
+  <div class="sec">
+    <h2><span class="n">6</span>Roadmap: build in 4 phases, pilot before rollout</h2>
+    <div class="road">
+      <div class="ph"><div class="wk">Weeks 1–2</div><h3>0 · Foundation</h3><ul><li>Import the staff directory and position list</li><li>Logins: email for L1+, phone QR for L0</li><li>"Who sees what" rule tested</li></ul></div>
+      <div class="ph"><div class="wk">Weeks 3–6</div><h3>1 · Core + pilot</h3><ul><li>My Day, Tasks, Approvals, escalation</li><li>CleanOps moved inside</li><li><b>Pilot: 1 department, 1–2 sites</b></li></ul></div>
+      <div class="ph"><div class="wk">Weeks 7–10</div><h3>2 · Operations</h3><ul><li>Fleet merged in</li><li>Attendance and leave</li><li>SOPs and training; Telegram alerts</li></ul></div>
+      <div class="ph"><div class="wk">Weeks 11–14</div><h3>3 · Whole company</h3><ul><li>Engineering projects</li><li>KPI reports, export to Excel</li><li>All 200+ staff, training sessions</li></ul></div>
+    </div>
+    <div class="kpi" style="margin-top:1.6mm">
+      <div><b>Success after 3 months:</b> ≥ 90% of tasks on time · ≥ 95% with photo proof</div>
+      <div>Approvals done in &lt; 24 h · zero paper job sheets on pilot sites</div>
+    </div>
+  </div>
+  <div class="sec">
+    <h2><span class="n">7</span>How it is built</h2>
+    <ul>
+      <li><b>One web app</b> that installs on any phone or PC (no app store). It reuses CleanOps and Fleet.</li>
+      <li><b>One database</b> (Supabase, in the region nearest Cambodia). Row-level security enforces "who sees what" in the database itself, not just in the screens.</li>
+      <li><b>Staff use their own phones.</b> No GPS tracking, no background tracking, no access to their photos or contacts.</li>
+      <li><b>Running cost</b> is roughly $25–45 a month (database + hosting); Telegram alerts are free.</li>
+      <li>Khmer and English throughout. Khmer checked by a native speaker.</li>
+    </ul>
+  </div>
+  <div class="sec need">
+    <h2><span class="n">8</span>What I need from HPM</h2>
+    <ol style="padding-left:3.8mm">
+      <li><b>Staff directory</b> (Excel): ID, name, position, department, site, reports-to, phone</li>
+      <li><b>Final position list</b>, with the level (L0–L5) for each</li>
+      <li><b>Approval limits</b> by level (purchase, leave days)</li>
+      <li><b>Sites and departments</b> list</li>
+      <li>Which <b>department pilots first</b>, plus one person who owns the project</li>
+      <li>Sign-off on this plan</li>
+    </ol>
+    <div class="note">The positions on this sheet are <b>assumptions</b>. I'll fit them to your real directory before building.</div>
+  </div>
+</div>
+
+<footer><span>HPM One · plan v1 · prepared for Group HPM / One More Ltd</span><span>Builds on the existing CleanOps (cleaning) and Fleet (vehicle booking) apps · see the animated demo for the flow</span></footer>
+</div></body></html>

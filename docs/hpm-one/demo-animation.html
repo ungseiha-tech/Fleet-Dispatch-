@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HPM One: animated demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#1F3864;--gold:#C9A227;--cream:#F7F1E6;--ink:#1b2333;--mut:#5b6475;
+--l5:#1F3864;--l4:#2F6DB5;--l3:#2E7D4F;--l2:#C2702A;--l1:#6B4E8F;--l0:#B4442F;--ok:#2E7D4F;--bad:#C0392B}
+html,body{height:100%;background:#0d1526;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#stage{width:1280px;height:720px;position:relative;background:var(--cream);font-family:'Source Sans 3',sans-serif;color:var(--ink);overflow:hidden;transform-origin:center}
+.os{font-family:'Oswald',sans-serif}
+.scene{position:absolute;inset:0 0 92px 0;opacity:0;transition:opacity .6s;pointer-events:none}
+.scene.on{opacity:1}
+#cap{position:absolute;left:0;right:0;bottom:14px;height:70px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 60px;font-family:'Oswald';font-size:27px;color:var(--navy);transition:opacity .4s}
+#cap em{font-style:normal;color:var(--gold)}
+#bar{position:absolute;left:0;bottom:0;height:6px;background:var(--gold);width:0}
+#top{position:absolute;left:24px;top:18px;font-family:'Oswald';font-weight:700;font-size:20px;color:var(--navy);z-index:5}
+#top span{color:var(--gold)}
+.fade{opacity:0;transform:translateY(14px);transition:all .5s}
+.fade.in{opacity:1;transform:none}
+/* S1 */
+#s1{background:var(--navy);inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+#s1 .logo{font-family:'Oswald';font-weight:700;font-size:120px;line-height:1}
+#s1 .logo span{color:var(--gold)}
+#s1 p{font-size:30px;margin-top:14px;opacity:.9}
+#s1 .ln{width:0;height:6px;background:var(--gold);margin-top:22px;transition:width 1.2s}
+/* S2 */
+.dir{position:absolute;left:60px;top:80px;width:560px;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.08);overflow:hidden;font-size:18px}
+.dir .h,.dir .rw{display:grid;grid-template-columns:90px 1fr 150px 60px;padding:9px 16px;align-items:center}
+.dir .h{background:var(--navy);color:#fff;font-family:'Oswald'}
+.dir .rw{border-bottom:1px solid #eee3cf;transition:background .4s}
+.lv{display:inline-block;color:#fff;font-family:'Oswald';font-size:15px;border-radius:5px;padding:1px 8px;opacity:0;transition:opacity .4s}
+.lv.in{opacity:1}
+.cards{position:absolute;right:60px;top:80px;width:540px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{border-radius:14px;color:#fff;padding:14px 16px;height:104px;opacity:.15;transform:scale(.94);transition:all .5s}
+.card.in{opacity:1;transform:none}
+.card b{font-family:'Oswald';font-weight:500;font-size:22px;display:block}
+.card span{font-size:16px;opacity:.9}
+/* S3 */
+.dash{position:absolute;left:60px;right:60px;top:70px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.k{background:#fff;border-radius:14px;padding:16px 20px;box-shadow:0 6px 20px rgba(0,0,0,.07);border-top:6px solid var(--navy)}
+.k .v{font-family:'Oswald';font-size:56px;color:var(--navy);line-height:1}
+.k .t{font-size:18px;color:var(--mut)}
+.k.red{border-color:var(--bad)}.k.red .v{color:var(--bad)}
+.bars{position:absolute;left:60px;right:60px;top:250px;background:#fff;border-radius:14px;padding:18px 24px;box-shadow:0 6px 20px rgba(0,0,0,.07)}
+.br{display:grid;grid-template-columns:200px 1fr 70px;align-items:center;gap:14px;margin:9px 0;font-size:19px}
+.br .tr{height:22px;background:#eee3cf;border-radius:11px;overflow:hidden}
+.br .fl{height:100%;width:0;border-radius:11px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.br .pc{font-family:'Oswald';font-size:20px;color:var(--navy)}
+.who{position:absolute;right:60px;top:20px;font-family:'Oswald';font-size:18px;background:var(--l5);color:#fff;border-radius:8px;padding:4px 12px}
+/* S4 org */
+.node{position:absolute;width:200px;height:96px;border-radius:14px;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;border:4px solid transparent;transition:all .4s}
+.node .e{font-size:34px;line-height:1}
+.node b{font-family:'Oswald';font-weight:500;font-size:19px;margin-top:4px}
+.node.hit{transform:scale(1.08);box-shadow:0 0 0 6px rgba(201,162,39,.45),0 10px 28px rgba(0,0,0,.15)}
+.link{position:absolute;height:5px;background:#d8ccb2;top:0}
+.task{position:absolute;width:250px;background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 10px 28px rgba(0,0,0,.25);transition:transform 1.1s cubic-bezier(.5,0,.3,1),opacity .4s;opacity:0;border-left:8px solid var(--gold)}
+.task b{font-family:'Oswald';font-weight:500;font-size:19px;display:block}
+.task span{font-size:15px;opacity:.9}
+/* S5 phone */
+.phone{position:absolute;left:50%;top:6px;margin-left:-160px;width:320px;height:612px;border-radius:40px;background:#111;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.scr{width:100%;height:100%;border-radius:28px;background:var(--cream);position:relative;overflow:hidden}
+.big{position:absolute;left:50%;top:150px;margin-left:-100px;width:200px;height:200px;border-radius:50%;background:var(--l4);color:#fff;display:flex;align-items:center;justify-content:center;font-size:90px;transition:all .4s;box-shadow:0 10px 30px rgba(47,109,181,.4)}
+.big.press{transform:scale(.9)}
+.big.ok{background:var(--ok);box-shadow:0 10px 30px rgba(46,125,79,.45)}
+.job{position:absolute;left:20px;right:20px;top:390px;height:110px;border-radius:18px;background:#fff;display:flex;align-items:center;gap:14px;padding:0 18px;font-size:52px;opacity:0;transition:all .5s;border:5px solid transparent}
+.job.in{opacity:1}.job.glow{border-color:var(--gold);box-shadow:0 0 0 8px rgba(201,162,39,.3)}
+.qr{position:absolute;inset:0;background:#0b1220;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s}
+.qr.in{opacity:1}
+.qrbox{width:200px;height:200px;border:6px solid var(--gold);border-radius:18px;position:relative;display:flex;align-items:center;justify-content:center;font-size:110px}
+.scanl{position:absolute;left:8px;right:8px;height:4px;background:#5ef08a;top:10px;animation:scan 1s linear infinite}
+@keyframes scan{0%{top:10px}50%{top:180px}100%{top:10px}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .15s}
+.flash.in{opacity:1}
+.done{position:absolute;inset:0;background:var(--ok);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:150px;opacity:0;transition:opacity .4s}
+.done.in{opacity:1}
+.done small{font-size:44px;margin-top:10px}
+.side{position:absolute;width:300px;font-size:21px;line-height:1.35}
+.side .st{display:flex;gap:12px;align-items:center;margin:14px 0;opacity:.25;transition:opacity .4s}
+.side .st.in{opacity:1}
+.side .st i{font-style:normal;font-size:34px;width:46px;text-align:center}
+/* S6 verify */
+.photo{position:absolute;left:90px;top:40px;width:440px;height:330px;border-radius:16px;background:linear-gradient(135deg,#cfd9e6,#9fb3cc 60%,#7f97b5);display:flex;align-items:center;justify-content:center;font-size:120px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.photo .lab{position:absolute;left:14px;bottom:12px;background:rgba(0,0,0,.55);color:#fff;font-size:16px;border-radius:8px;padding:4px 10px}
+.vp{position:absolute;right:90px;top:40px;width:560px;background:#fff;border-radius:16px;padding:22px 26px;box-shadow:0 10px 30px rgba(0,0,0,.1);font-size:20px}
+.vp h3{font-family:'Oswald';font-weight:500;font-size:26px;color:var(--navy)}
+.stars{font-size:52px;letter-spacing:6px;margin:12px 0;color:#ddd}
+.stars span{transition:color .25s}
+.stars span.on{color:var(--gold)}
+.chip{display:inline-block;border-radius:20px;padding:4px 16px;font-family:'Oswald';font-size:20px;background:#f3ead6;color:var(--l2);transition:all .4s}
+.chip.ok{background:var(--ok);color:#fff}
+.kp{margin-top:18px;font-size:20px;color:var(--mut)}
+.kp b{font-family:'Oswald';font-size:34px;color:var(--navy)}
+/* S7 escalation */
+.tkt{position:absolute;left:80px;top:60px;width:420px;background:#fff;border-radius:16px;padding:20px 24px;box-shadow:0 10px 30px rgba(0,0,0,.1);border-left:10px solid var(--gold);transition:border-color .4s}
+.tkt.late{border-color:var(--bad)}
+.tkt h3{font-family:'Oswald';font-weight:500;font-size:26px}
+.clock{font-family:'Oswald';font-size:58px;color:var(--navy);transition:color .4s}
+.tkt.late .clock{color:var(--bad)}
+.lad{position:absolute;right:90px;top:20px;width:560px}
+.rung{display:flex;align-items:center;gap:16px;background:#fff;border-radius:14px;padding:12px 18px;margin-bottom:16px;box-shadow:0 6px 18px rgba(0,0,0,.08);opacity:.25;transition:all .5s;font-size:20px}
+.rung.in{opacity:1;transform:translateX(-10px)}
+.rung .e{font-size:38px}
+.rung b{font-family:'Oswald';font-weight:500;font-size:22px;display:block}
+.bub{margin-left:auto;background:#229ED9;color:#fff;border-radius:16px;padding:6px 12px;font-size:16px;white-space:nowrap}
+/* S8 requests */
+.req{position:absolute;left:70px;right:70px;height:120px;background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.08);display:flex;align-items:center;gap:20px;padding:0 26px;opacity:0;transform:translateX(-40px);transition:all .6s;font-size:21px}
+.req.in{opacity:1;transform:none}
+.req .e{font-size:50px}
+.req b{font-family:'Oswald';font-weight:500;font-size:24px;display:block;color:var(--navy)}
+.req .path{margin-left:auto;display:flex;align-items:center;gap:10px;font-family:'Oswald';font-size:20px}
+.step{border-radius:10px;padding:6px 12px;background:#f3ead6;color:var(--mut);transition:all .4s}
+.step.ok{background:var(--ok);color:#fff}
+.step.skip{background:#eee;color:#aaa;text-decoration:line-through}
+/* S9 */
+.mods{position:absolute;left:70px;right:70px;top:40px;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.md{background:#fff;border-radius:14px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.07);opacity:.15;transform:scale(.9);transition:all .4s;border-top:7px solid var(--gold)}
+.md.in{opacity:1;transform:none}
+.md .e{font-size:50px}
+.md b{font-family:'Oswald';font-weight:500;font-size:20px;color:var(--navy);margin-top:6px}
+.fin{position:absolute;left:70px;right:70px;top:380px;background:var(--navy);color:#fff;border-radius:16px;padding:22px;text-align:center;font-family:'Oswald';font-size:34px;opacity:0;transition:opacity .6s}
+.fin.in{opacity:1}
+.fin span{color:var(--gold)}
+#replay{position:absolute;right:18px;top:14px;z-index:9;font-family:'Oswald';background:var(--navy);color:#fff;border:0;border-radius:8px;padding:6px 14px;font-size:16px;cursor:pointer;opacity:0;transition:opacity .4s}
+body.done #replay{opacity:1}
+</style></head><body>
+<div id="stage">
+  <div id="top">HPM<span>One</span></div>
+  <button id="replay" onclick="location.reload()">↻ Replay</button>
+
+  <div class="scene" id="s1"><div class="logo">HPM<span>One</span></div><p>One app · every position · every task</p><div class="ln" id="s1ln"></div></div>
+
+  <div class="scene" id="s2">
+    <div class="dir" id="dir"><div class="h"><span>ID</span><span>Name</span><span>Position</span><span>Lvl</span></div></div>
+    <div class="cards" id="cards"></div>
+  </div>
+
+  <div class="scene" id="s3">
+    <div class="who">Director · company view</div>
+    <div class="dash">
+      <div class="k"><div class="v" data-to="92" data-suf="%">0</div><div class="t">Tasks on time today</div></div>
+      <div class="k"><div class="v" data-to="1184">0</div><div class="t">Tasks done this week</div></div>
+      <div class="k red"><div class="v" data-to="4">0</div><div class="t">Late right now</div></div>
+      <div class="k red"><div class="v" data-to="3">0</div><div class="t">Approvals waiting for me</div></div>
+    </div>
+    <div class="bars" id="bars"></div>
+  </div>
+
+  <div class="scene" id="s4"><div id="org"></div><div class="task" id="task"><b>🧽 Deep-clean lobby</b><span>Site A · today 10:00 · photo proof</span></div></div>
+
+  <div class="scene" id="s5">
+    <div class="side" style="left:70px;top:70px" id="steps5">
+      <div class="st"><i>👆</i>Tap the big button to clock in</div>
+      <div class="st"><i>💡</i>The next job lights up</div>
+      <div class="st"><i>📷</i>Scan the QR sticker in the zone</div>
+      <div class="st"><i>📸</i>Take the "after" photo</div>
+      <div class="st"><i>✅</i>Done. Green screen + sound</div>
+    </div>
+    <div class="phone"><div class="scr">
+      <div class="big" id="big">👋</div>
+      <div class="job" id="job"><span>🏛️</span><span>🧽</span><span style="margin-left:auto">⏰</span></div>
+      <div class="qr" id="qr"><div class="qrbox">▦<div class="scanl"></div></div></div>
+      <div class="flash" id="flash"></div>
+      <div class="done" id="done">✓<small>🔊 🎉</small></div>
+    </div></div>
+    <div class="side" style="right:60px;top:120px;font-size:20px;color:var(--mut)">
+      <b class="os" style="color:var(--l0);font-size:26px">Cleaner · picture app</b><br>No reading needed: icons, colour, spoken Khmer and sounds.<br><br>Works offline and sends when there's signal.
+    </div>
+  </div>
+
+  <div class="scene" id="s6">
+    <div class="photo">🧼✨<div class="lab">📸 10:42 · Lobby · Site A · QR ✓</div></div>
+    <div class="vp">
+      <h3>Supervisor · check the work</h3>
+      <div>🧽 Deep-clean lobby · by Sokha (cleaner)</div>
+      <div class="stars" id="stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+      <span class="chip" id="chip">Waiting for check</span>
+      <div class="kp">Ops department on time today: <b id="kpi">92%</b></div>
+    </div>
+  </div>
+
+  <div class="scene" id="s7">
+    <div class="tkt" id="tkt"><h3>🧻 Restock toilets B2</h3><div style="font-size:19px;color:var(--mut)">Due 10:00 · Team B · Site C</div><div class="clock" id="clk">09:55</div><div id="lt" style="font-family:Oswald;font-size:22px;color:var(--bad);opacity:0;transition:opacity .4s">⚠️ LATE</div></div>
+    <div class="lad">
+      <div class="rung" id="r1"><span class="e">👷</span><div><b>Team leader</b>Told at once</div><span class="bub">🔔 Late: Restock B2</span></div>
+      <div class="rung" id="r2"><span class="e">🧑‍💼</span><div><b>Supervisor</b>After 15 min</div><span class="bub">🔔 Still late +15 min</span></div>
+      <div class="rung" id="r3"><span class="e">👔</span><div><b>Ops manager</b>After 45 min</div><span class="bub">🔔 Escalated to you</span></div>
+      <div class="rung" id="r4" style="background:#eaf6ee"><span class="e">✅</span><div><b>Reassigned to a free cleaner</b>Done 10:38</div></div>
+    </div>
+  </div>
+
+  <div class="scene" id="s8">
+    <div class="req" id="q1" style="top:20px"><span class="e">🚐</span><div><b>Driver asks for a vehicle</b>Site visit · Fri 08:00</div><div class="path"><span class="step" id="q1a">Dispatcher</span>›<span class="step" id="q1b">Booked ✓</span></div></div>
+    <div class="req" id="q2" style="top:160px"><span class="e">🏖️</span><div><b>Engineer asks for 2 days' leave</b>Balance 9 days left</div><div class="path"><span class="step" id="q2a">Lead engineer</span>›<span class="step" id="q2b">Eng. manager ✓</span></div></div>
+    <div class="req" id="q3" style="top:300px"><span class="e">🧴</span><div><b>Supervisor buys supplies $850</b>Over the $200 limit, so it goes up</div><div class="path"><span class="step" id="q3a">Supervisor ≤ $200</span>›<span class="step" id="q3b">Ops manager ≤ $2,000 ✓</span></div></div>
+  </div>
+
+  <div class="scene" id="s9">
+    <div class="mods" id="mods"></div>
+    <div class="fin" id="fin">Pilot in <span>6 weeks</span> · whole company in <span>14 weeks</span> · built on CleanOps + Fleet</div>
+  </div>
+
+  <div id="cap"></div><div id="bar"></div>
+</div>
+<script>
+// scale stage to window
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);document.getElementById('stage').style.transform='scale('+s+')'}
+addEventListener('resize',fit);fit();
+const $=id=>document.getElementById(id);
+const TOTAL=76;
+const T=[];const at=(s,f)=>T.push([s,f]);
+const scene=id=>{document.querySelectorAll('.scene').forEach(e=>e.classList.toggle('on',e.id===id))};
+const cap=h=>{const c=$('cap');c.style.opacity=0;setTimeout(()=>{c.innerHTML='<span>'+h+'</span>';c.style.color=document.getElementById('s1').classList.contains('on')?'#fff':'';c.style.opacity=1},300)};
+const add=(id,c)=>$(id).classList.add(c), rm=(id,c)=>$(id).classList.remove(c);
+const C={l5:'#1F3864',l4:'#2F6DB5',l3:'#2E7D4F',l2:'#C2702A',l1:'#6B4E8F',l0:'#B4442F'};
+
+// S2 data
+const ROWS=[['HPM001','Director','Director','l5','L5'],['HPM010','Ops Manager','Manager','l4','L4'],['HPM101','Site A Supervisor','Supervisor','l3','L3'],['HPM205','Team Leader B','Team Leader','l2','L2'],['HPM410','Engineer','Engineer','l1','L1'],['HPM512','Sokha','Cleaner','l0','L0']];
+const CARDS=[['Company view','KPIs · big approvals'],['Department board','Plan · assign · approve'],['Site board','Verify · reassign'],['My team today','Roll call · spot checks'],['My Day','Tasks · requests'],['Picture app','Icons · voice · no text']];
+ROWS.forEach((r,i)=>{const d=document.createElement('div');d.className='rw';d.id='rw'+i;d.innerHTML=`<span>${r[0]}</span><span>${r[1]}</span><span>${r[2]}</span><span class="lv" id="lv${i}" style="background:${C[r[3]]}">${r[4]}</span>`;$('dir').appendChild(d);
+ const c=document.createElement('div');c.className='card';c.id='cd'+i;c.style.background=C[r[3]];c.innerHTML=`<b>${CARDS[i][0]}</b><span>${r[4]} · ${CARDS[i][1]}</span>`;$('cards').appendChild(c)});
+// S3 bars
+[['Cleaning ops',94,C.l3],['Fleet',88,C.l4],['Engineering',81,C.l1],['Admin / HR',97,C.l2]].forEach(([n,v,c],i)=>{const d=document.createElement('div');d.className='br';d.innerHTML=`<span>${n}</span><div class="tr"><div class="fl" id="fl${i}" style="background:${c}" data-w="${v}"></div></div><span class="pc">${v}%</span>`;$('bars').appendChild(d)});
+// S4 org chart
+const ORG=[['👔','Director',C.l5],['🧑‍💼','Ops Manager',C.l4],['🧑‍🔧','Supervisor',C.l3],['👷','Team Leader',C.l2],['🧹','Cleaner',C.l0]];
+const NX=i=>50+i*240, NY=220;
+ORG.forEach((o,i)=>{if(i){const l=document.createElement('div');l.className='link';l.style.left=(NX(i-1)+200)+'px';l.style.width='40px';l.style.top=(NY+46)+'px';$('org').appendChild(l)}
+ const n=document.createElement('div');n.className='node';n.id='nd'+i;n.style.left=NX(i)+'px';n.style.top=NY+'px';n.style.borderColor=o[2];n.innerHTML=`<span class="e">${o[0]}</span><b>${o[1]}</b>`;$('org').appendChild(n)});
+const tk=$('task');const mv=i=>{tk.style.transform=`translate(${NX(i)-25}px,${i===1?60:360}px)`};
+// S9 modules
+[['🏠','My Day'],['✅','Tasks'],['🧹','CleanOps'],['🚐','Fleet'],['🕒','Attendance'],['📝','Approvals'],['📘','SOPs'],['🏗️','Engineering'],['📊','KPIs'],['👥','Directory']].forEach(([e,n],i)=>{const d=document.createElement('div');d.className='md';d.id='md'+i;d.innerHTML=`<span class="e">${e}</span><b>${n}</b>`;$('mods').appendChild(d)});
+function count(el){const to=+el.dataset.to,suf=el.dataset.suf||'';const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1400);el.textContent=Math.round(to*(1-Math.pow(1-k,3))).toLocaleString()+suf;if(k<1)requestAnimationFrame(f)})(t0)}
+
+// ===== timeline =====
+at(0,()=>{scene('s1');$('top').style.opacity=0});
+at(.6,()=>{$('s1ln').style.width='420px'});
+at(.8,()=>cap('One central app for <em>all HPM staff</em>'));
+at(5,()=>{scene('s2');$('top').style.opacity=1;cap('It starts from the <em>staff directory</em>: position + who you report to')});
+ROWS.forEach((r,i)=>{at(6.2+i*.9,()=>{add('lv'+i,'in');$('rw'+i).style.background='#f6efdf';add('cd'+i,'in')});at(6.2+i*.9+.8,()=>{$('rw'+i).style.background=''})});
+at(11.6,()=>cap('Each position gets <em>its own home screen</em> and rights, automatically'));
+at(15,()=>{scene('s3');cap('The <em>director</em> sees the whole company in one look');document.querySelectorAll('#s3 .v').forEach(count);document.querySelectorAll('.fl').forEach(f=>f.style.width=f.dataset.w+'%')});
+at(19.5,()=>cap('Tap any red number to see the department, site and person behind it'));
+at(23,()=>{scene('s4');cap('A <em>manager</em> creates a task…');tk.style.transition='none';mv(1);tk.style.opacity=0;add('nd1','hit')});
+at(23.6,()=>{tk.style.transition='';tk.style.opacity=1});
+at(25.5,()=>{rm('nd1','hit');add('nd2','hit');mv(2);cap('…it flows <em>down the reporting line</em>: supervisor…')});
+at(27.3,()=>{rm('nd2','hit');add('nd3','hit');mv(3);cap('…team leader…')});
+at(29.1,()=>{rm('nd3','hit');add('nd4','hit');mv(4);cap('…to the <em>cleaner\'s phone</em>, and everyone above can see it')});
+at(32.5,()=>{scene('s5');cap('The cleaner works with <em>pictures, colour and sound</em>');add('steps5','x')});
+const st5=()=>document.querySelectorAll('#steps5 .st');
+at(33.3,()=>{st5()[0].classList.add('in');add('big','press')});
+at(33.8,()=>{rm('big','press');add('big','ok');$('big').textContent='✓'});
+at(34.8,()=>{st5()[1].classList.add('in');add('job','in');add('job','glow')});
+at(36.4,()=>{st5()[2].classList.add('in');add('qr','in')});
+at(38.4,()=>{st5()[3].classList.add('in');add('flash','in')});
+at(38.6,()=>{rm('flash','in');rm('qr','in')});
+at(39.3,()=>{st5()[4].classList.add('in');add('done','in');cap('Photo proof, QR-checked, <em>time-stamped</em>')});
+at(42.5,()=>{scene('s6');cap('The <em>supervisor</em> checks the photo and rates the work')});
+[0,1,2,3,4].forEach(i=>at(43.6+i*.35,()=>document.querySelectorAll('#stars span')[i].classList.add('on')));
+at(45.6,()=>{add('chip','ok');$('chip').textContent='Verified ✓ · 5 ★'});
+at(46.4,()=>{$('kpi').textContent='93%';$('kpi').style.color='#2E7D4F';cap('KPIs update <em>at every level</em> straight away')});
+at(49.5,()=>{scene('s7');cap('If a task runs late…')});
+at(50.6,()=>{$('clk').textContent='10:01';add('tkt','late');$('lt').style.opacity=1;add('r1','in');cap('…the app <em>escalates</em> it up the line by itself')});
+at(52.2,()=>{$('clk').textContent='10:15';add('r2','in')});
+at(53.8,()=>{$('clk').textContent='10:45';add('r3','in')});
+at(55.4,()=>{add('r4','in');cap('Alerts by <em>Telegram</em> and phone notification. Nothing slips through')});
+at(58.5,()=>{scene('s8');cap('<em>Requests and approvals</em> follow the same line, by limit');add('q1','in')});
+at(59.6,()=>add('q1a','ok'));at(60.4,()=>add('q1b','ok'));
+at(61.2,()=>add('q2','in'));at(62.2,()=>add('q2a','ok'));at(63,()=>add('q2b','ok'));
+at(63.8,()=>{add('q3','in')});at(64.8,()=>add('q3a','skip'));at(65.6,()=>{add('q3b','ok');cap('Too big for the supervisor\'s limit? It goes to the <em>next person up</em>')});
+at(68,()=>{scene('s9');cap('10 modules, <em>one login</em>: each person sees only what their position needs')});
+for(let i=0;i<10;i++)at(68.6+i*.3,()=>add('md'+i,'in'));
+at(72,()=>{add('fin','in')});
+at(TOTAL,()=>document.body.classList.add('done'));
+const t0=performance.now();
+T.forEach(([s,f])=>setTimeout(f,s*1000));
+(function bar(){const k=Math.min(1,(performance.now()-t0)/(TOTAL*1000));$('bar').style.width=(k*100)+'%';if(k<1)requestAnimationFrame(bar)})();
+</script>
+</body></html>
