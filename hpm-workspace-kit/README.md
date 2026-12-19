@@ -10,6 +10,7 @@ A folder design that lets Claude work like a trained employee instead of a day l
 | **2. Rules for where new files go.** Without them the AI scatters drafts everywhere (the video's author ended up with 444 loose files). It also covers: one folder per piece of work, never delete (move to "rejected"), an "unsure → inbox" rule, and a handover notebook. | `PLACEMENT.md` (the table), `00_Inbox/`, `99_Rejected/`, `LOG.md` (handover notebook) |
 | **3. Save the whole folder** with Git, like a game save, so any AI mistake can be undone. Autosave records every change; manual saves mark finished work. Claude's own rewind can't undo changes made by commands, but Git can. | `.claude/hooks/autosave.sh` (automatic, runs after every Claude change), `tools/save-point.sh` (manual save points) |
 | The "organise my messy computer" request | `ORGANIZE-PROMPT.md` |
+| Prompt codes from the Short "Claude prompt codes": **OODA, L99, Scaffold, Ghost** | `.claude/skills/` (type `/ooda`, `/l99`, `/scaffold`, `/ghost`, or start a prompt with the word). Cheat sheet: `07_AI/prompts/prompt-codes.md` |
 
 ## The design
 
@@ -28,7 +29,7 @@ HPM-Workspace/
 ├── 07_AI/             ← prompts and procedures that work
 ├── 99_Rejected/       ← old versions; never delete
 ├── tools/save-point.sh
-└── .claude/           ← autosave
+└── .claude/           ← autosave + skills (OODA, L99, Scaffold, Ghost)
 ```
 
 It is split by **department and type of work**, as the video recommends. It follows what I could see of your work: SOPs, cleaning and fleet operations, structural engineering projects (ETABS / SketchUp / ArchiCAD / BIM / BOQ) and AI videos. Rename or add floors to match how HPM really works.
