@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>apple-design: a simple guide</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap');
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',sans-serif;color:#1d2433;font-size:9.7pt;line-height:1.3;background:#F7F1E6}
+.page{width:210mm;height:297mm;padding:9mm 11mm 7mm;display:flex;flex-direction:column;gap:3mm}
+h1,h2,h3{font-family:Oswald,sans-serif;margin:0;color:#1F3864}
+.top{background:#1F3864;color:#fff;border-radius:4mm;padding:3.5mm 5mm;display:flex;align-items:center;gap:6mm}
+.top h1{color:#fff;font-size:21pt;line-height:1}
+.top h1 b{color:#C9A227}
+.top p{margin:1.5mm 0 0;opacity:.9;font-size:10.5pt}
+.top .big{font-family:Oswald;font-size:34pt;color:#C9A227;line-height:1}
+.box{background:#fff;border:1px solid #e4ddd0;border-radius:3mm;padding:2.6mm 4mm}
+h2{font-size:11.5pt;text-transform:uppercase;letter-spacing:.5px;margin-bottom:1.2mm}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.step{display:flex;gap:2.5mm;align-items:flex-start}
+.n{flex:none;width:7mm;height:7mm;border-radius:50%;background:#C9A227;color:#1F3864;font-family:Oswald;font-weight:700;display:grid;place-items:center;font-size:11pt}
+code{font-family:Consolas,monospace;background:#f1ece2;border-radius:1mm;padding:0 1mm;font-size:9.4pt}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm}
+.card{background:#fff;border-radius:3mm;border:1px solid #e4ddd0;border-top:2.2mm solid #1F3864;padding:2.4mm 3.5mm}
+.card h3{font-size:15pt;display:flex;align-items:baseline;gap:2mm}
+.card h3 span{font-family:'Source Sans 3';font-size:10pt;color:#6b7385;font-weight:600}
+.card .use{font-weight:700;color:#1F3864;margin:1mm 0}
+.card ul{margin:.5mm 0 1.5mm;padding-left:4.5mm}
+.card li{margin:0}
+.ex{background:#F7F1E6;border-left:1.2mm solid #C9A227;border-radius:1.5mm;padding:1.8mm 2.5mm;font-size:9.3pt}
+.ex b{color:#1F3864}
+.c1{border-top-color:#1F3864}.c2{border-top-color:#d4433a}.c3{border-top-color:#2e9b57}.c4{border-top-color:#7b6fb0}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:3.5mm}
+table{width:100%;border-collapse:collapse;font-size:9.3pt}
+td{padding:.8mm 1.5mm;border-bottom:1px solid #eee6d8;vertical-align:top}
+td:first-child{font-weight:700;color:#1F3864;white-space:nowrap}
+.tips li{margin:.3mm 0}
+.tips{margin:0;padding-left:4.5mm}
+.foot{margin-top:auto;font-size:8.6pt;color:#6b7385;display:flex;justify-content:space-between}
+.sev td:first-child{white-space:nowrap}
+.r{display:inline-block;border-radius:1mm;padding:0 1.5mm;color:#fff;font-weight:700;font-size:8.8pt}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div class="big">◐</div>
+    <div><h1>APPLE-DESIGN <b>· SIMPLE GUIDE</b></h1>
+    <p>Claude checks your app or website against the design principles behind Apple's products, then helps you fix what feels off. Use the principles, not Apple's look.</p></div>
+  </div>
+
+  <div class="box"><h2>Where it works</h2>
+    <div class="steps">
+      <div class="step"><div class="n">✓</div><div><b>Already installed</b> in the HPM apps project (CleanOps, HPM One, Fleet). Claude Code loads it by itself.</div></div>
+      <div class="step"><div class="n">✓</div><div><b>Other projects on your computer</b>: run once in a terminal<br><code>npx skills add dickwu/apple-design-skill -g</code></div></div>
+      <div class="step"><div class="n">✓</div><div>Type <code>/</code> in Claude Code: you should see <b>/apple-design</b>. Or just ask for "a design review".</div></div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card c1"><h3>1 · Review <span>find what feels off</span></h3>
+      <div class="use">Name the screen or file. Say who uses it.</div>
+      <div class="ex"><b>/apple-design</b> review hpmone/index.html, the supervisor screens. Users: supervisors on phones, outdoors.</div>
+      <div style="margin-top:1.2mm">You get a report: Summary and rating, Critical, Improvements, Craft notes, What works.</div></div>
+    <div class="card c2"><h3>2 · Fix <span>apply the changes</span></h3>
+      <div class="use">After a review, choose what to fix. Start small.</div>
+      <div class="ex">Apply the <b>Critical</b> and <b>High</b> fixes to the supervisor screens only. Keep HPM colours and fonts.</div>
+      <div style="margin-top:1.2mm">Then look at the result on a phone before fixing more.</div></div>
+    <div class="card c3"><h3>3 · Improve <span>make it less plain</span></h3>
+      <div class="use">When it works but looks like a template.</div>
+      <div class="ex"><b>/apple-design</b> improve the HPM One report page: clearer hierarchy, one strong signature element, still on brand.</div></div>
+    <div class="card c4"><h3>4 · Build <span>a new web page</span></h3>
+      <div class="use">Describe the page, who reads it, and the brand.</div>
+      <div class="ex"><b>/apple-design</b> build a one-page HPM company profile in HTML. Navy #1F3864, gold #C9A227, cream #F7F1E6.</div></div>
+  </div>
+
+  <div class="two">
+    <div class="box"><h2>What it checks (5 lenses)</h2>
+      <table>
+        <tr><td>Accessibility</td><td>Contrast, text size, tap size (44 pt), works without colour</td></tr>
+        <tr><td>Conventions</td><td>Navigation, buttons and forms behave as people expect</td></tr>
+        <tr><td>Visual craft</td><td>Type, spacing, hierarchy, colour, a clear point of view</td></tr>
+        <tr><td>Interaction</td><td>Feedback after each tap, loading, undo, no needless alerts</td></tr>
+        <tr><td>Writing</td><td>Short, clear labels and messages</td></tr>
+      </table>
+    </div>
+    <div class="box"><h2>How to read the report</h2>
+      <table class="sev">
+        <tr><td><span class="r" style="background:#d4433a">Critical</span></td><td>Fix now: some people can't use it</td></tr>
+        <tr><td><span class="r" style="background:#e08a1e">High</span></td><td>Fix soon: real friction or hard to read</td></tr>
+        <tr><td><span class="r" style="background:#C9A227;color:#1F3864">Medium</span></td><td>Fix when you're in that screen</td></tr>
+        <tr><td><span class="r" style="background:#8a93a6">Low</span></td><td>Polish: optional</td></tr>
+      </table>
+      <p style="margin:1.2mm 0 0;font-size:9pt">Each finding says <b>What</b>, <b>Why</b> (the Apple page it comes from) and the <b>Fix</b>.</p>
+    </div>
+  </div>
+
+  <div class="box"><h2>HPM rules (always say these)</h2>
+    <ul class="tips" style="columns:2;column-gap:8mm">
+      <li><b>Keep the brand</b>: navy, gold, cream; Oswald, Source Sans 3, Kantumruy Pro.</li>
+      <li><b>Cleaner screens stay picture-only</b>: big icons, colour and sound, no reading needed.</li>
+      <li><b>Think of the real user</b>: cheap Android phones, bright sun, gloves, slow internet.</li>
+      <li><b>Khmer text</b> needs a native speaker's check, whatever the review says.</li>
+      <li><b>One screen at a time.</b> Review, fix, test on a phone, then the next.</li>
+      <li><b>Don't copy Apple</b>: no Apple logos, glass effects or iPhone look on a web app.</li>
+    </ul>
+  </div>
+
+  <div class="foot"><span>HPM workspace kit · v1, Dec 2026</span><span>Skill: github.com/dickwu/apple-design-skill (MIT) · not made by Apple</span></div>
+</div>
+</body>
+</html>

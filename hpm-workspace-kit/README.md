@@ -12,6 +12,7 @@ A folder design that lets Claude work like a trained employee instead of a day l
 | The "organise my messy computer" request | `ORGANIZE-PROMPT.md` |
 | Prompt codes from the Short "Claude prompt codes": **OODA, L99, Scaffold, Ghost** | `.claude/skills/` (type `/ooda`, `/l99`, `/scaffold`, `/ghost`, or start a prompt with the word). Cheat sheet: `07_AI/prompts/prompt-codes.md`. Printable one-page guide: `Prompt-Codes-Guide.pdf` |
 | **video-to-skill** (from the Short "Claude can now watch YouTube tutorials"): turns a YouTube video or playlist into a skill | Installed on your own computer, not in this kit. One-page guide: `Video-to-Skill-Guide.pdf` |
+| **apple-design** (from the Short "Apple design skill upgrades websites"): design review against Apple's principles | Installed in the HPM apps project (`.claude/skills/apple-design`). One-page guide: `Apple-Design-Guide.pdf` |
 
 ## The design
 
